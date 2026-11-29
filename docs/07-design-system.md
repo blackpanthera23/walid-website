@@ -88,7 +88,7 @@ WhatsApp green is reserved exclusively for the WhatsApp action. Max 3 brand colo
   client supplies consented photos.* Until then, use restrained brand-colored compositions, not
   fake stock doctors or AI people.
 - Hero: confident **network/reach** proposition + one calm CTA (not a full-bleed image wall).
-- Fact rail (10 branches · doctors · panels) as **restrained stats**, not giant monument numbers.
+- Fact rail (6 branches · doctors · panels) as **restrained stats**, not giant monument numbers.
 - **No** emergency bar, care-path motif, or 3-step section (per brief).
 
 ---

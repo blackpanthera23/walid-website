@@ -32,7 +32,7 @@ while ( have_posts() ) :
 	$hero_photo    = ( $photos && is_array( $photos ) ) ? $photos[0] : 0;
 	$hero_photo_id = $hero_photo ? ( is_array( $hero_photo ) ? $hero_photo['ID'] : $hero_photo ) : 0;
 	// Fallback: the neutral clinic still, not the placeholder SVG (its label showed through the hero).
-	$hero_bg       = $hero_photo_id ? wp_get_attachment_image_url( $hero_photo_id, 'large' ) : get_stylesheet_directory_uri() . '/assets/img/home/clinic.webp';
+	$hero_bg       = $hero_photo_id ? wp_get_attachment_image_url( $hero_photo_id, 'large' ) : walid_clinic_interior( get_the_ID() );
 	?>
 	<main class="walid-single <?php echo esc_attr( $branch_accent ); ?>" id="primary">
 
@@ -152,29 +152,48 @@ while ( have_posts() ) :
 				</div>
 
 				<?php if ( $google && ! empty( $google['reviews'] ) ) : ?>
-					<div class="card-grid reveal-group">
-						<?php foreach ( $google['reviews'] as $gr ) : ?>
-							<article class="card">
-								<div class="stars" style="color:var(--gold-500);margin-bottom:8px;"><?php echo esc_html( str_repeat( '★', max( 1, min( 5, (int) $gr['rating'] ) ) ) ); ?></div>
-								<p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( $gr['text'] ), 45 ) ); ?></p>
-								<div class="meta"><?php echo esc_html( $gr['author'] ); ?> &middot; <?php echo esc_html( $gr['time'] ? $gr['time'] : __( 'Google review', 'walid' ) ); ?></div>
-							</article>
-						<?php endforeach; ?>
+					<div class="g-reviews">
+						<div class="card-grid reveal-group">
+							<?php
+							foreach ( $google['reviews'] as $gr ) {
+								get_template_part( 'template-parts/review-card', null, array_merge( (array) $gr, array( 'source' => 'google' ) ) );
+							}
+							?>
+						</div>
+						<div class="g-reviews-foot">
+							<p class="gmaps-attr" translate="no">Google Maps</p>
+							<p class="g-notice">
+								<?php esc_html_e( 'Reviews from Google Maps, in the order Google returns them (most relevant first). Google provides up to 5 reviews; we do not filter them by rating.', 'walid' ); ?>
+								<?php
+								printf(
+									/* translators: %s: link to Google's contribution policy */
+									esc_html__( 'Google does not verify reviews, but checks for and removes fake content (%s).', 'walid' ),
+									'<a href="https://support.google.com/contributionpolicy/answer/7422880" target="_blank" rel="noopener">' . esc_html__( 'Google\'s review policy', 'walid' ) . '</a>'
+								);
+								?>
+								<a href="<?php echo esc_url( $maps_link ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See all on Google', 'walid' ); ?></a>
+							</p>
+						</div>
 					</div>
-					<p class="muted" style="font-size:.85rem;margin-top:12px;">
-						<?php esc_html_e( 'Live from Google.', 'walid' ); ?>
-						<a href="<?php echo esc_url( $maps_link ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See all on Google', 'walid' ); ?></a>
-					</p>
 
 				<?php elseif ( $cpt_reviews ) : ?>
 					<div class="card-grid reveal-group">
-						<?php foreach ( $cpt_reviews as $rv ) : ?>
-							<article class="card">
-								<div class="stars" style="color:var(--gold-500);margin-bottom:8px;"><?php echo esc_html( str_repeat( '★', (int) ( get_field( 'review_rating', $rv->ID ) ?: 5 ) ) ); ?></div>
-								<p><?php echo esc_html( get_field( 'review_quote', $rv->ID ) ); ?></p>
-								<div class="meta"><?php echo esc_html( get_field( 'review_author', $rv->ID ) ); ?> &middot; <?php echo esc_html( get_field( 'review_source', $rv->ID ) ?: 'Google review' ); ?></div>
-							</article>
-						<?php endforeach; ?>
+						<?php
+						foreach ( $cpt_reviews as $rv ) {
+							$rv_source = get_field( 'review_source', $rv->ID );
+							get_template_part(
+								'template-parts/review-card',
+								null,
+								array(
+									'source' => 'curated',
+									'author' => (string) get_field( 'review_author', $rv->ID ),
+									'rating' => (int) ( get_field( 'review_rating', $rv->ID ) ? get_field( 'review_rating', $rv->ID ) : 5 ),
+									'text'   => (string) get_field( 'review_quote', $rv->ID ),
+									'time'   => $rv_source ? $rv_source : __( 'Google review', 'walid' ),
+								)
+							);
+						}
+						?>
 					</div>
 					<p class="muted" style="font-size:.85rem;margin-top:12px;"><?php esc_html_e( 'Reviews shown with permission. Source: Google.', 'walid' ); ?></p>
 

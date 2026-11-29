@@ -39,24 +39,25 @@ usort(
 		</div>
 
 		<?php if ( $doctors ) : ?>
-			<div class="card-grid reveal-group">
+			<div class="doc-photo-grid reveal-group">
 				<?php foreach ( $doctors as $d ) : ?>
 					<?php
-					$role  = get_field( 'doctor_role', $d->ID );
-					$photo = get_field( 'doctor_photo', $d->ID );
+					$role   = get_field( 'doctor_role', $d->ID );
+					$pillar = walid_doctor_pillar( $d->ID );
+					$photo  = walid_doctor_photo( $d, 'large' );
+					$link   = get_permalink( $d );
 					?>
-					<article class="card doctor-card">
-						<div class="avatar">
-							<?php if ( $photo ) : ?>
-								<?php echo wp_get_attachment_image( $photo, 'thumbnail', false, array( 'alt' => esc_attr( get_the_title( $d ) ) ) ); ?>
-							<?php else : ?>
-								<img src="<?php echo walid_placeholder( 'doctor' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" alt="<?php echo esc_attr( get_the_title( $d ) ); ?>" loading="lazy" />
-							<?php endif; ?>
-						</div>
-						<h3><a href="<?php echo esc_url( get_permalink( $d ) ); ?>"><?php echo esc_html( get_the_title( $d ) ); ?></a></h3>
-						<?php if ( $role ) : ?><div class="role"><?php echo esc_html( $role ); ?></div><?php endif; ?>
-						<div class="card-foot" style="margin-top:14px;">
-							<a class="btn btn-ghost" href="<?php echo esc_url( get_permalink( $d ) ); ?>"><?php esc_html_e( 'View profile', 'walid' ); ?></a>
+					<article class="card doc-photo-card<?php echo $pillar ? ' ' . esc_attr( $pillar['accent'] ) : ''; ?> is-<?php echo esc_attr( $photo['type'] ); ?>">
+						<a class="doc-photo-panel" href="<?php echo esc_url( $link ); ?>" tabindex="-1" aria-hidden="true">
+							<?php echo $photo['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in walid_doctor_photo(). ?>
+						</a>
+						<div class="doc-photo-body">
+							<?php if ( $pillar ) : ?><p class="doc-area"><?php echo esc_html( $pillar['name'] ); ?></p><?php endif; ?>
+							<h3><a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( get_the_title( $d ) ); ?></a></h3>
+							<?php if ( $role ) : ?><p class="role"><?php echo esc_html( $role ); ?></p><?php endif; ?>
+							<div class="card-foot">
+								<a class="btn btn-ghost" href="<?php echo esc_url( $link ); ?>"><?php esc_html_e( 'View profile', 'walid' ); ?></a>
+							</div>
 						</div>
 					</article>
 				<?php endforeach; ?>

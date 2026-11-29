@@ -12,7 +12,7 @@ A UK healthcare **group** with many hospitals/clinics and specialties — struct
 identical to Poliklinik Walid.
 - Site organised around **Treatments × Locations × Consultants** — the non-linear, self-select
   flow we want.
-- Each location has its own rich page → the model for our 10 branch pages.
+- Each location has its own rich page → the model for our 6 branch pages.
 - Corporate-calm tone; trust signals live in the footer / "about" area, not everywhere.
 - **Steal:** the Services × Branches × Doctors triangle as the whole-site backbone.
 

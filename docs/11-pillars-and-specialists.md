@@ -55,7 +55,7 @@ with the hero and present the rest as expert, growing areas.
 
 ## 3. Minor-surgery geography (two-hub regional model)
 
-Minor surgery is concentrated in two regional clusters, not uniform across all 10 branches.
+Minor surgery is concentrated in two regional clusters, not uniform across all 6 branches.
 This reads like a real group with surgical centres of excellence.
 
 | Region | Minor-surgery branches | Role |

@@ -71,7 +71,7 @@ verified against a record that does not exist.
 ### Then, in order
 1. **Confirm ACF is active** (hard dependency — the theme reads content via `get_field()`; a
    safety shim now prevents a white screen, but with ACF off the CPT content is blank).
-2. **Enter real content** via the CMS — `docs/CONTENT-CHECKLIST.md` (10 branches, doctors,
+2. **Enter real content** via the CMS — `docs/CONTENT-CHECKLIST.md` (6 branches, doctors,
    services + procedures, reviews). The local sample seeder (`bin/seed-sample-content.php`) is
    LOCAL ONLY — do not run it on live.
 3. **Swap the official logo** at `wp-content/themes/walid-child/assets/logo.jpg` (same filename).
@@ -177,12 +177,12 @@ See `docs/DEPLOY.md` §"Option B". Involves `wp db export/import`, uploads tarba
 ## 2. Enter content (CMS — owner/consultant supplies the data)
 
 > A fill-in-the-blanks sheet mapping every CMS field is in **`docs/CONTENT-CHECKLIST.md`** — use
-> it to gather the 10 branches, doctors, services, and reviews before typing them into wp-admin.
+> it to gather the 6 branches, doctors, services, and reviews before typing them into wp-admin.
 
 
 All content is entered via wp-admin forms (that is the CMS payoff). Nothing is hardcoded.
 
-- **Branches** (×10): title, address, opening hours, phone, WhatsApp, region (Central / North /
+- **Branches** (×6): title, address, opening hours, phone, WhatsApp, region (Central / North /
   Other), "provides minor surgery" toggle, photos, Google Place ID (for live reviews), map.
   - Minor-surgery branches: Ampang (Central, flagship); Jalan Baru/Seberang Perai, Tasek Gelugor,
     Sungai Petani (North). Others (Kuala Kangsar, Parit Buntar, …) = general practice.
@@ -247,7 +247,7 @@ curated CPT reviews, else a "Read reviews on Google" link. Cost is tiny due to c
 ## 6. Owner-blocked items (collect before/at launch — see docs/08-owner-decisions.md)
 
 Official logo file + exact hex · Dr Anis exact credential · the 4th pillar · aesthetics launch
-scope · named-review permissions + source URLs · full 10-branch dataset (addresses/hours/phones/
+scope · named-review permissions + source URLs · full 6-branch dataset (addresses/hours/phones/
 Place IDs) · confirm current social follower counts · real TikTok/IG proof-wall video URLs ·
 (optional) Google Places API key.
 

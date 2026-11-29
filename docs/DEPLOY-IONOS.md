@@ -154,6 +154,6 @@ Run the checklist in `HANDOFF-OMP.md` §4 (HTTPS, permalinks, palette, CPTs/ACF,
 no empty social hrefs, schema validates, real logo swapped, backups). Enable IONOS auto-backups.
 
 ## G. Content + launch
-Enter the 10 branches, doctors, services, and permitted reviews via the CMS (the sample seeder is
+Enter the 6 branches, doctors, services, and permitted reviews via the CMS (the sample seeder is
 LOCAL ONLY — do not run it on IONOS). Link Google Business Profile per branch. Submit the Rank
 Math sitemap to Google Search Console.

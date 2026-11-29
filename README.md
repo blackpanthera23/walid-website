@@ -3,7 +3,7 @@
 Corporate healthcare-group website for **Poliklinik Walid** (Walid Healthcare Group Sdn. Bhd.,
 1466692-A), a Malaysian specialist group: surgeon-led day-care **minor surgery**, with rising
 pillars in **aesthetics** and **antenatal/women's health**, plus general practice across a
-10-branch network.
+6-branch network.
 
 > **Direction:** Corporate, English-first, WhatsApp-only conversion, built on WordPress (Astra
 > + Gutenberg + a child theme). This repo is the **planning + code source of truth**; manual
@@ -23,6 +23,8 @@ pillars in **aesthetics** and **antenatal/women's health**, plus general practic
 | 4. WordPress build (child theme, CPTs, templates, pages) | ✅ Done |
 | 5. Concept 4 homepage + International section + services/branches rework | ✅ Done |
 | 6. Deployed live (IONOS, Astra 4.14.3, theme 0.4.6) | ✅ Done, 16 Nov 2026 |
+| 6b. Theme 0.5.0: /services video strip on top, doctor photo cards, 6-branch count, Google review attribution | ✅ Local, not deployed (`docs/DEPLOY-BATCH-0.5.0.md`) |
+| 6c. v2 prototype (`/prototype-v5/`): homepage, International, About, Contact | 🟡 Owner review on :8090, not ported |
 | 7. Real content (branches, services, doctors, reviews) | ⬜ Owner (`docs/CONTENT-CHECKLIST.md`) |
 | 8. Launch checks (licences, credentials, Google key) | ⬜ Owner (`HANDOFF.md` section 11) |
 
@@ -90,6 +92,7 @@ then open `https://blackpanthera23.github.io/walid-website/prototype/`.
 | `10-proof-and-content.md` | How TikTok/FB/IG/Google proof powers the site |
 | `11-pillars-and-specialists.md` | Hero + rising pillars, two-hub geography, specialist display pattern |
 | `12-homepage-wireframe.md` | Section-by-section homepage blueprint + draft copy |
+| `15-company-profile-facts.md` | Facts from the owner's company profile, with page numbers and Clear/Check status |
 
 ---
 

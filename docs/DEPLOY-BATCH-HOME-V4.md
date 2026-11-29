@@ -42,5 +42,5 @@ Already part of the 0.3.2 batch and reused here: `assets/img/cards/{skin,aesthet
   `walid_home_hero_image` filter.
 - **Specialist band:** appears automatically once the antenatal lead doctor has a real `doctor_photo` and
   `doctor_role` filled in. Nothing shows until then, by design.
-- **Branch count** on the stats row is `10` (filter: `walid_branch_count`). Confirm all ten branches and names.
+- **Branch count** on the stats row is the number of published branches (6 today; filter: `walid_branch_count`). Updated in theme 0.5.0.
 - **Aesthetics** tile copy is deliberately generic until the launch scope is confirmed.

@@ -24,7 +24,7 @@ clinic. The feeling a visitor should leave with: *"this is a real, well-run heal
 | **Tone** | Corporate, confident, premium-but-human — like a regional healthcare group |
 | **Primary language** | English-first |
 | **Conversion channel** | **WhatsApp only** — no forms, no booking engine, no sign-up |
-| **Branch network** | 10 branches (data owned by the consultant) |
+| **Branch network** | 6 branches (confirmed by Akmal, 28 Nov 2026; data owned by the consultant) |
 | **Content ownership** | The marketing consultant writes all copy |
 | **Build target** | WordPress as a CMS (self-hosted) |
 | **Role** | External marketing consultant → clean handover matters |
@@ -54,7 +54,7 @@ clinic. The feeling a visitor should leave with: *"this is a real, well-run heal
 
 Sourced from the current placeholder site — **to be confirmed by the consultant.**
 
-- **Scale:** 10 branches (Northern Malaysia + Klang Valley / KL), ~18 doctors, 20+ registered panels.
+- **Scale:** 6 branches (Klang Valley, Penang, Kedah and Perak; was 10 on the old site), ~18 doctors, 20+ registered panels.
 - **Flagship branch:** Ampang — *No 1, Ground Floor, Block 2, City Garden Commercial Centre,
   Taman Nirwana, 68000 Ampang Jaya, Selangor.*
 - **Service pillars:** General Medicine · Minor Surgery · Women's & Family Health.

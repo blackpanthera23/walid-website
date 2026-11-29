@@ -57,7 +57,7 @@ $region_order = array( 'Central (Klang Valley)', 'North (Penang / Kedah)', 'Othe
 								<?php if ( $bthumb ) : ?>
 									<?php echo wp_get_attachment_image( is_array( $bthumb ) ? $bthumb['ID'] : $bthumb, 'medium', false, array( 'alt' => esc_attr( get_the_title( $b ) ), 'loading' => 'lazy' ) ); ?>
 								<?php else : ?>
-									<img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/img/home/clinic.webp' ); ?>" alt="" loading="lazy" />
+									<img src="<?php echo esc_url( walid_clinic_interior( $b->ID ) ); ?>" alt="" loading="lazy" />
 								<?php endif; ?>
 							</div>
 							<h3>

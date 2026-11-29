@@ -12,7 +12,7 @@ Home
 │
 ├── About the Group
 │     ├── Who we are / corporate story
-│     ├── Our network (why 10 branches matters)
+│     ├── Our network (why 6 branches matters)
 │     └── Governance & patient information   ← compliance/privacy/disclaimers live HERE
 │
 ├── Services                                 ← capability overview (selling detail = later)

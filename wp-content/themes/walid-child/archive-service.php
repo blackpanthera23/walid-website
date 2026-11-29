@@ -26,6 +26,8 @@ $hero_pillar = 'Minor Surgery';
 			<p class="lede"><?php esc_html_e( 'Surgeon-led day-care minor surgery leads our care, with aesthetics and women\'s health as growing specialist areas, and general practice across the network.', 'walid' ); ?></p>
 		</div>
 
+		<?php walid_render_video_strip( array( 'position' => 'top' ) ); ?>
+
 		<?php foreach ( $pillar_order as $pillar_name ) : ?>
 			<?php
 			$term = get_term_by( 'name', $pillar_name, 'pillar' );
@@ -264,8 +266,6 @@ $hero_pillar = 'Minor Surgery';
 				</div>
 			</section>
 		<?php endforeach; ?>
-
-		<?php walid_render_video_strip(); ?>
 
 	</div>
 </main>

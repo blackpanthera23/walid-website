@@ -34,6 +34,15 @@ function walid_google_key() {
  * @return array{rating:float,total:int,url:string,reviews:array<int,array{author:string,rating:int,text:string,time:string,url:string}>}|null
  */
 function walid_google_reviews( $place_id ) {
+	/*
+	 * Test hook only: a fixture Places API body for this Place ID, parsed and returned without
+	 * calling Google or caching. Production never sets this filter.
+	 */
+	$fixture = apply_filters( 'walid_google_place_fixture', null, $place_id );
+	if ( is_array( $fixture ) ) {
+		return walid_parse_google_place( $fixture );
+	}
+
 	$key = walid_google_key();
 	if ( ! $key || ! $place_id ) {
 		return null;
@@ -69,26 +78,61 @@ function walid_google_reviews( $place_id ) {
 		return null;
 	}
 
-	$reviews = array();
-	foreach ( (array) ( $body['reviews'] ?? array() ) as $r ) {
-		$reviews[] = array(
-			'author' => isset( $r['authorAttribution']['displayName'] ) ? sanitize_text_field( $r['authorAttribution']['displayName'] ) : '',
-			'rating' => isset( $r['rating'] ) ? (int) $r['rating'] : 5,
-			'text'   => isset( $r['text']['text'] ) ? wp_kses_post( $r['text']['text'] ) : '',
-			'time'   => isset( $r['relativePublishTimeDescription'] ) ? sanitize_text_field( $r['relativePublishTimeDescription'] ) : '',
-			'url'    => isset( $r['googleMapsUri'] ) ? esc_url_raw( $r['googleMapsUri'] ) : '',
-		);
-	}
-
-	$data = array(
-		'rating'  => isset( $body['rating'] ) ? (float) $body['rating'] : 0,
-		'total'   => isset( $body['userRatingCount'] ) ? (int) $body['userRatingCount'] : 0,
-		'url'     => isset( $body['googleMapsUri'] ) ? esc_url_raw( $body['googleMapsUri'] ) : '',
-		'reviews' => $reviews,
-	);
+	$data = walid_parse_google_place( $body );
 
 	set_transient( $cache_key, $data, 12 * HOUR_IN_SECONDS );
 	return $data;
+}
+
+/**
+ * Keep a URI only when it is an https URL.
+ *
+ * @param mixed $uri Value from the API.
+ * @return string Sanitised URL or ''.
+ */
+function walid_https_or_empty( $uri ) {
+	if ( ! is_string( $uri ) || '' === $uri ) {
+		return '';
+	}
+	$scheme = wp_parse_url( $uri, PHP_URL_SCHEME );
+	return ( 'https' === strtolower( (string) $scheme ) ) ? esc_url_raw( $uri, array( 'https' ) ) : '';
+}
+
+/**
+ * Turn a Places API (New) Place Details body into the data the branch template renders.
+ * Keeps the author attribution Google requires (name, photo, profile link) and the link to each
+ * review on Google Maps. Reviewer photos are referenced by Google's URL only, never stored.
+ *
+ * @param array $body Decoded JSON body.
+ * @return array{rating:float,total:int,url:string,reviews:array<int,array{author:string,author_uri:string,photo:string,rating:int,text:string,time:string,url:string,translated:bool}>}
+ */
+function walid_parse_google_place( array $body ) {
+	$reviews = array();
+	foreach ( (array) ( $body['reviews'] ?? array() ) as $r ) {
+		if ( ! is_array( $r ) ) {
+			continue;
+		}
+		$author    = isset( $r['authorAttribution'] ) && is_array( $r['authorAttribution'] ) ? $r['authorAttribution'] : array();
+		$text_lang = isset( $r['text']['languageCode'] ) ? (string) $r['text']['languageCode'] : '';
+		$orig_lang = isset( $r['originalText']['languageCode'] ) ? (string) $r['originalText']['languageCode'] : '';
+		$reviews[] = array(
+			'author'     => isset( $author['displayName'] ) ? sanitize_text_field( $author['displayName'] ) : '',
+			'author_uri' => walid_https_or_empty( $author['uri'] ?? '' ),
+			'photo'      => walid_https_or_empty( $author['photoUri'] ?? '' ),
+			'rating'     => isset( $r['rating'] ) ? max( 1, min( 5, (int) $r['rating'] ) ) : 5,
+			'text'       => isset( $r['text']['text'] ) ? sanitize_textarea_field( $r['text']['text'] ) : '',
+			'time'       => isset( $r['relativePublishTimeDescription'] ) ? sanitize_text_field( $r['relativePublishTimeDescription'] ) : '',
+			'url'        => walid_https_or_empty( $r['googleMapsUri'] ?? '' ),
+			'translated' => ( '' !== $text_lang && '' !== $orig_lang && strtolower( $text_lang ) !== strtolower( $orig_lang ) ),
+		);
+	}
+
+	return array(
+		'rating'  => isset( $body['rating'] ) ? (float) $body['rating'] : 0,
+		'total'   => isset( $body['userRatingCount'] ) ? (int) $body['userRatingCount'] : 0,
+		'url'     => walid_https_or_empty( $body['googleMapsUri'] ?? '' ),
+		'reviews' => $reviews,
+	);
 }
 
 /**

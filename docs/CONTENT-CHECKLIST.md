@@ -23,7 +23,7 @@
 
 ---
 
-## 1. Branches (×10)  → wp-admin → Branches → Add New
+## 1. Branches (×6)  → wp-admin → Branches → Add New
 
 Repeat this block for every branch. Minor-surgery branches: Ampang (Central); Jalan Baru,
 Tasek Gelugor, Sungai Petani (North). Others = general practice.

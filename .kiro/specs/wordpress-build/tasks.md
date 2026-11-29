@@ -92,5 +92,5 @@
 
 ## Owner-blocked (cannot complete until supplied — track in docs/08)
 Official logo file + exact hex · Dr Anis credential · 4th pillar · aesthetics launch scope ·
-named-review permissions + source URLs · full 10-branch dataset · confirm current social counts ·
+named-review permissions + source URLs · full 6-branch dataset · confirm current social counts ·
 real TikTok/IG proof-wall video URLs.

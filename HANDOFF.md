@@ -12,7 +12,7 @@ listed in section 14.
 ## 1. What the site is
 
 A corporate website for **Poliklinik Walid** (Walid Healthcare Group Sdn. Bhd., reg. **1466692-A**), a Malaysian
-group of 10 clinics. Surgeon-led day-care **minor surgery** is the lead service, with **aesthetics** and
+group of 6 clinics. Surgeon-led day-care **minor surgery** is the lead service, with **aesthetics** and
 **antenatal / women's health** (led by Dr Anis) as growing pillars, plus general practice across the network.
 
 Non-negotiables (full list in `.kiro/steering/project-context.md` and `docs/00-project-brief.md`):

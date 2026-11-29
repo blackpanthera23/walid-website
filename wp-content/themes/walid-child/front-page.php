@@ -61,7 +61,7 @@ $minor_url     = $minor_service ? get_permalink( $minor_service[0] ) : $archive(
 list( $tt_n, $tt_s, $tt_d ) = $stat_parts( $stats['tiktok'] );
 list( $fb_n, $fb_s, $fb_d ) = $stat_parts( $stats['facebook'] );
 list( $rt_n, , $rt_d )      = $stat_parts( $stats['rating'] );
-$branch_count               = (int) apply_filters( 'walid_branch_count', 10 );
+$branch_count               = walid_branch_count();
 $hero_default               = walid_photo( 'surgeon-bright' ) ? walid_photo( 'surgeon-bright' ) : $img . 'home/clinic.webp';
 $hero_image                 = apply_filters( 'walid_home_hero_image', $hero_default );
 $intl_countries             = walid_international_countries();
@@ -116,7 +116,13 @@ $intl_count                 = count( $intl_countries );
 				<h2 class="wh-h-display" data-split><?php esc_html_e( 'A surgeon-led healthcare group, trusted by hundreds of thousands.', 'walid' ); ?></h2>
 			</div>
 			<div class="wh-split-body">
-				<p data-reveal data-d="1"><?php echo wp_kses( __( '<strong>Poliklinik Walid</strong> is a network of ten clinics under Walid Healthcare Group Sdn. Bhd. We are built around day-care minor surgery: you are assessed by a surgeon, treated in one visit and home the same day.', 'walid' ), array( 'strong' => array() ) ); ?></p>
+				<p data-reveal data-d="1"><?php
+				$who_we_are = $branch_count
+					/* translators: %s: number of clinics as a word, e.g. "six" */
+					? sprintf( __( '<strong>Poliklinik Walid</strong> is a network of %s clinics under Walid Healthcare Group Sdn. Bhd. We are built around day-care minor surgery: you are assessed by a surgeon, treated in one visit and home the same day.', 'walid' ), esc_html( walid_number_word( $branch_count ) ) )
+					: __( '<strong>Poliklinik Walid</strong> is a network of clinics under Walid Healthcare Group Sdn. Bhd. We are built around day-care minor surgery: you are assessed by a surgeon, treated in one visit and home the same day.', 'walid' );
+				echo wp_kses( $who_we_are, array( 'strong' => array() ) );
+				?></p>
 				<p data-reveal data-d="2"><?php esc_html_e( 'Our surgical centres in Ampang, Seberang Perai, Tasek Gelugor and Sungai Petani are backed by general practice across the network, with aesthetics and antenatal care, led by a dedicated specialist, growing alongside.', 'walid' ); ?></p>
 				<div class="wh-btn-row" data-reveal data-d="3">
 					<a class="wh-btn wh-btn-navy" href="<?php echo esc_url( $page_url( 'about' ) ); ?>"><span><?php esc_html_e( 'About Walid', 'walid' ); ?></span></a>
@@ -127,10 +133,12 @@ $intl_count                 = count( $intl_countries );
 
 		<div class="wh-container">
 			<ul class="wh-stats" data-reveal-group>
+				<?php if ( $branch_count ) : ?>
 				<li>
 					<b><i data-count="<?php echo esc_attr( $branch_count ); ?>" data-decimals="0"><?php echo esc_html( $branch_count ); ?></i></b>
 					<span><?php esc_html_e( 'branches, Central and North', 'walid' ); ?></span>
 				</li>
+				<?php endif; ?>
 				<li>
 					<?php if ( $social_url( 'TikTok' ) ) : ?><a class="wh-stat-link" href="<?php echo esc_url( $social_url( 'TikTok' ) ); ?>" target="_blank" rel="noopener"><?php endif; ?>
 					<b><i data-count="<?php echo esc_attr( $tt_n ); ?>" data-decimals="<?php echo esc_attr( $tt_d ); ?>"><?php echo esc_html( $tt_n ); ?></i><?php echo esc_html( $tt_s ); ?></b>
@@ -223,7 +231,10 @@ $intl_count                 = count( $intl_countries );
 			'span'  => 2,
 			'art'   => 'injection',
 			'title' => __( 'General practice', 'walid' ),
-			'text'  => __( 'Everyday care across our ten-branch network.', 'walid' ),
+			'text'  => $branch_count
+				/* translators: %s: number of branches as a word, e.g. "six" */
+				? sprintf( __( 'Everyday care across our %s-branch network.', 'walid' ), walid_number_word( $branch_count ) )
+				: __( 'Everyday care across our network.', 'walid' ),
 			'cta'   => __( 'Explore', 'walid' ),
 			'url'   => $archive( 'service' ),
 			'icon'  => '<path d="M8 18h8l4-8 8 22 4-14h8"/>',

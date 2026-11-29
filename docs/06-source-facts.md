@@ -17,8 +17,9 @@
 - **HQ tel:** 017-224 8275 · **HQ email:** poliklinikwalidhq@gmail.com `[CONFIRM public use]`
 
 ## Scale claims (from client's own site — keep factual)
-- 10 clinic branches in Malaysia
-- 18 trained doctors
+- ~~10 clinic branches in Malaysia~~ (old site figure, superseded 28 Nov 2026: **6 branches**,
+  confirmed by Akmal: Ampang, Jalan Baru, Tasek Gelugor, Sungai Petani, Parit Buntar, Kuala Kangsar)
+- 18 trained doctors (same old source; pending owner confirmation)
 - 20+ registered panels
 
 ## Positioning (from ops repo)
@@ -40,7 +41,7 @@ health · fertility (O&G doctor) · outpatient care · occupational health · me
 > **Branch availability rule:** do NOT imply every service is at every branch. Must be confirmed per branch.
 
 ## Branch truth (IMPORTANT — two-hub surgical model)
-Minor surgery is **concentrated in two regional clusters**, not uniform across all 10 branches.
+Minor surgery is **concentrated in two regional clusters**, not uniform across all 6 branches.
 (See `11-pillars-and-specialists.md` for full detail.)
 
 **Central (Klang Valley):**
@@ -86,7 +87,7 @@ Walid is widening beyond minor surgery into a **hero + rising pillars** model:
     until the owner confirms consent + provides source URLs.
 
 ## Wix site cross-check (websitewalid.wixsite.com/poliklinikwalid)
-Confirmed the facts already recorded above: 10 branches, 18 trained doctors, 20+ registered
+Confirmed the facts already recorded above: ~~10 branches~~ (superseded 28 Nov 2026: 6 branches, confirmed by Akmal), 18 trained doctors, 20+ registered
 panels; minor surgery (lipoma, cysts and others); pregnancy scan from 7 weeks. The Wix site is
 Malay and marked `noindex`; nothing new beyond the two review quotes. No content copied verbatim;
 Malay source summarised/translated for the English-first build.

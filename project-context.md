@@ -15,7 +15,7 @@ Sdn. Bhd., reg **1466692-A**) to replace the placeholder at `poliklinikdrwalid.c
 
 Positioning: **smart-value / premium-accessible**. Surgeon-led **day-care minor surgery** is the
 hero offering; **aesthetics** and **antenatal/women's health** are rising pillars; general
-practice runs across a 10-branch network. The site leads with earned social proof and converts
+practice runs across a 6-branch network. The site leads with earned social proof and converts
 to a single WhatsApp tap.
 
 ## 2. Stack & tooling
@@ -103,7 +103,7 @@ The HTML/CSS in `/prototype` is the authoritative visual spec. Reuse its CSS var
 - The **4th pillar** (placeholder reserved everywhere).
 - **Aesthetics** launch scope (detail now vs brand-now-detail-later).
 - **Named-review permissions** + source URLs; permission to show 4.9/1,098.
-- Full **10-branch dataset** (address, hours, phone, services, map) — see `docs/08-owner-decisions.md`.
+- Full **6-branch dataset** (address, hours, phone, services, map) — see `docs/08-owner-decisions.md`.
 - Confirm current **social follower counts** before publishing.
 
 ## 8. Conventions

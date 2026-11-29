@@ -30,7 +30,7 @@ must be reachable from anywhere, never gated behind a homepage sequence.
                  ┌──────────────────────────────┐
                  │  Understand the organisation   │
                  │  "An established healthcare    │
-                 │   group — 10 branches, trained │
+                 │   group — 6 branches, trained  │
                  │   doctors, a network you can   │
                  │   rely on."                    │
                  └───────────────┬────────────────┘

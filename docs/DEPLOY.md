@@ -45,7 +45,7 @@ Cleanest path. No database migration; real content is entered on the live site.
 7. **Set the static homepage**: Settings → Reading → "A static page" → create/select a page named
    Home (the `front-page.php` template renders automatically for the front page).
 8. **Permalinks**: Settings → Permalinks → Post name (gives `/branches/...`, `/services/...`).
-9. **Enter content** via the CMS: the 10 Branches (address, hours, phone, region, provides-minor-
+9. **Enter content** via the CMS: the 6 Branches (address, hours, phone, region, provides-minor-
    surgery), Doctors, Services (set pillar + lead specialist), and permitted Reviews.
 10. **Rank Math**: run its setup wizard; submit the sitemap to Google Search Console.
 11. **Google Business Profile**: link each branch; keep NAP (name/address/phone) consistent with
@@ -97,5 +97,5 @@ If real content was entered into the local Docker site and you want to move it:
 
 ## Owner-blocked items to resolve before launch (see docs/08-owner-decisions.md)
 Official logo file + exact hex · Dr Anis exact credential · the 4th pillar · aesthetics launch
-scope · named-review permissions + source URLs · full 10-branch dataset · confirm current social
+scope · named-review permissions + source URLs · full 6-branch dataset · confirm current social
 follower counts.

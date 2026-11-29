@@ -1,6 +1,6 @@
 # Poliklinik Walid — WordPress Content Model
 
-> How the site is structured as a **CMS**, so non-technical staff can maintain 10 branches,
+> How the site is structured as a **CMS**, so non-technical staff can maintain 6 branches,
 > services, and doctors by filling forms — not building pages. See `00-project-brief.md`.
 
 ---
@@ -87,7 +87,7 @@ Curated Google reviews, if we show quotes as well as the headline stat.
 ## The CMS payoff
 When branch #8's details are confirmed, staff just fill the **Branch** form — no page building,
 no developer. Services and Doctors relate to Branches, so everything stays connected. This is
-why WordPress-as-CMS (not just a page builder) is the right call for a 10-branch group.
+why WordPress-as-CMS (not just a page builder) is the right call for a 6-branch group.
 
 ---
 

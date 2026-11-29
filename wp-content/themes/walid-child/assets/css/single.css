@@ -24,6 +24,9 @@
 .walid-single .doctor-hero { display: grid; grid-template-columns: .5fr 1fr; gap: 32px; align-items: center; }
 .walid-single .doctor-photo { aspect-ratio: 1/1; border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%; overflow: hidden; background: linear-gradient(160deg, var(--brand-700), var(--brand-900)); display: grid; place-items: center; color: rgba(255,255,255,.7); box-shadow: var(--shadow); }
 .walid-single .doctor-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* Bundled cut-out portraits: 4:5 tinted panel, whole head and shoulders in view. */
+.walid-single .doctor-photo.is-cutout { aspect-ratio: 4 / 5; border-radius: 28px 28px 120px 28px; background: linear-gradient(165deg, var(--accent-050, #EEF1FD) 0%, #fff 55%, var(--accent-050, #EEF1FD) 100%); align-items: end; }
+.walid-single .doctor-photo.is-cutout img { object-fit: contain; object-position: center bottom; }
 .walid-single .gold-line { color: var(--gold-500); font-weight: 700; }
 
 /* Antenatal rose accent (scoped to .walid-antenatal single pages) */
@@ -264,3 +267,25 @@
 .walid-single .donut-center span { display: block; max-width: 84px; margin: 2px auto 0; line-height: 1.15; }
 /* "Led by" doctor link: comfortable tap height. */
 .walid-single .card .gold-line a { display: inline-block; padding: 8px 0; }
+
+/* Branch review cards (template-parts/review-card.php). */
+.walid-single .review-card { display: flex; flex-direction: column; gap: 10px; }
+.walid-single .rc-head { display: flex; align-items: center; gap: 12px; }
+.walid-single .rc-avatar { position: relative; width: 40px; height: 40px; flex: none; }
+.walid-single .rc-avatar img { position: absolute; inset: 0; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #fff; }
+.walid-single .rc-who { display: flex; flex-direction: column; min-width: 0; }
+.walid-single .rc-name { font-weight: 700; color: var(--brand-900); overflow-wrap: anywhere; }
+.walid-single a.rc-name { text-decoration: none; }
+.walid-single a.rc-name:hover { text-decoration: underline; }
+.walid-single .rc-time { font-size: .85rem; color: var(--muted); }
+.walid-single .review-card .stars { color: var(--gold-500); letter-spacing: .08em; }
+.walid-single .rc-text { margin: 0; }
+.walid-single .rc-foot { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .85rem; }
+.walid-single .rc-translated { color: var(--muted); }
+/* Google review block: set apart from other content (border + background). */
+.walid-single .g-reviews { border: 1px solid var(--rule); background: #FAFBFE; border-radius: 20px; padding: 24px; }
+.walid-single .g-reviews-foot { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+/* Google Maps text attribution, as Google specifies: one line, untranslated, weight 400, normal
+   style and spacing, 14px, #5E5E5E on a light background (contrast 6.4:1). */
+.walid-single .gmaps-attr { margin: 0; white-space: nowrap; font-family: Roboto, Arial, sans-serif; font-size: 14px; font-weight: 400; font-style: normal; letter-spacing: normal; color: #5E5E5E; }
+.walid-single .g-notice { margin: 0; flex: 1 1 320px; font-size: .85rem; color: var(--muted); }

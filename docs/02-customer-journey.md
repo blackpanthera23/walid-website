@@ -62,8 +62,8 @@ conversion is a single familiar tap. Caution and clinical caveats are kept out o
 - **Hero lean = network / reach**, with the center-of-excellence nuance (see brief §7):
   *"A healthcare group with reach — with a specialist hub for minor surgery."*
   Sell the group's access/reassurance, while positioning minor surgery as concentrated at
-  the main clinic(s), not uniform across all 10 branches.
-- Scale stated as **facts, not warnings:** 10 branches · trained doctors · 20+ registered panels.
+  the main clinic(s), not uniform across all 6 branches.
+- Scale stated as **facts, not warnings:** 6 branches · trained doctors · 20+ registered panels.
 - Premium corporate visuals, real photography, no red emergency bar.
 
 ### 2 — Orient (what + where)

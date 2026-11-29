@@ -127,6 +127,25 @@
 .walid-archive .doctor-card .role { color: var(--gold-500); font-weight: 700; font-size: .9rem; }
 .walid-archive .doctor-card .card-foot { display: flex; justify-content: center; }
 
+/* Doctor photo cards (/doctors/): full-width portrait on a pillar-tinted panel. Cards without a
+   pillar fall back to the navy tint. A short row is centred. */
+.walid-archive .doc-photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 300px)); justify-content: center; gap: 24px; }
+.walid-archive .doc-photo-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; text-align: left; }
+.walid-archive .doc-photo-panel { display: block; aspect-ratio: 4 / 5; min-height: 240px; background: linear-gradient(165deg, var(--accent-050, #EEF1FD) 0%, #fff 55%, var(--accent-050, #EEF1FD) 100%); position: relative; overflow: hidden; }
+@supports (background: color-mix(in srgb, red 50%, white)) {
+	.walid-archive .doc-photo-panel { background: linear-gradient(165deg, var(--accent-050, #EEF1FD) 0%, color-mix(in srgb, var(--accent-500, #6B74D6) 26%, #fff) 100%); }
+}
+.walid-archive .doc-photo-panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; transition: transform .5s ease; }
+.walid-archive .doc-photo-card.is-acf .doc-photo-panel img { object-fit: cover; object-position: center top; }
+.walid-archive .doc-photo-card:hover .doc-photo-panel img { transform: scale(1.03); }
+.walid-archive .doc-photo-body { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.walid-archive .doc-photo-body .doc-area { margin: 0; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-700, var(--brand-700)); }
+.walid-archive .doc-photo-body h3 { margin: 2px 0 0; }
+.walid-archive .doc-photo-body h3 a { color: var(--brand-900); text-decoration: none; }
+.walid-archive .doc-photo-body .role { margin: 0; color: var(--muted); font-size: .95rem; }
+.walid-archive .doc-photo-body .card-foot { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .walid-archive .doc-photo-panel img { transition: none; } }
+
 .walid-archive .btn { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--sans); font-weight: 600; padding: 11px 20px; border-radius: 999px; border: 2px solid transparent; text-decoration: none; }
 .walid-archive .btn-ghost { background: transparent; color: var(--brand-700); border-color: var(--brand-700); }
 .walid-archive .btn-ghost:hover { background: var(--brand-050); }
@@ -321,3 +340,11 @@
 .walid-archive .branch-rating { font-size: .88rem; color: var(--muted); margin: 2px 0 8px; }
 .walid-archive .branch-rating .stars { color: var(--gold-500); }
 .walid-archive .branch-rating b { color: var(--accent-900, var(--brand-900)); }
+
+/* Card title links: at least 24px tall as tap targets. */
+.walid-archive .card h3 a { display: inline-block; padding-block: 2px; }
+
+/* /doctors/ header plate (Higgsfield batch A, option 1; doctors-a2.webp is the alternative).
+   The off-white fill is the fallback when the image is missing. */
+.post-type-archive-doctor .walid-archive .archive-head { background: linear-gradient(180deg, #FBF8EE 0%, #FBF8EE 52%, rgba(251, 248, 238, 0) 78%), url("../img/gen/doctors-a1.webp") center bottom / 100% auto no-repeat, #FBF8EE; border-bottom: 0; border-radius: 24px; padding: 36px 32px 120px; }
+@media (max-width: 640px) { .post-type-archive-doctor .walid-archive .archive-head { padding: 24px 20px 72px; border-radius: 18px; background-size: auto, 180% auto, auto; } }

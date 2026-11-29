@@ -15,22 +15,19 @@ while ( have_posts() ) :
 	$id       = get_the_ID();
 	$role     = get_field( 'doctor_role' );
 	$quals    = get_field( 'doctor_qualifications' );
-	$photo    = get_field( 'doctor_photo' );
+	$photo    = walid_doctor_photo( $id, 'large', array( 'loading' => 'eager' ) );
+	$pillar   = walid_doctor_pillar( $id );
 	$bio      = get_field( 'doctor_bio' );
 	$branches = get_field( 'doctor_branches' );
 	$lead_for = get_field( 'doctor_lead_for' );
 	$wa       = walid_whatsapp_url( 'general', sprintf( /* translators: %s: doctor */ __( 'Hi, I would like to ask about an appointment with %s.', 'walid' ), get_the_title() ) );
 	?>
-	<main class="walid-single" id="primary">
+	<main class="walid-single<?php echo $pillar ? ' ' . esc_attr( $pillar['accent'] ) : ''; ?>" id="primary">
 		<div class="container">
 
 			<div class="doctor-hero single-head">
-				<div class="doctor-photo">
-					<?php if ( $photo ) : ?>
-						<?php echo wp_get_attachment_image( $photo, 'large', false, array( 'alt' => esc_attr( get_the_title() ) ) ); ?>
-					<?php else : ?>
-						<img src="<?php echo walid_placeholder( 'doctor' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" alt="<?php echo esc_attr( get_the_title() ); ?>" loading="lazy" />
-					<?php endif; ?>
+				<div class="doctor-photo<?php echo ( 'bundled' === $photo['type'] ) ? ' is-cutout' : ''; ?>">
+					<?php echo $photo['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in walid_doctor_photo(). ?>
 				</div>
 				<div>
 					<p class="eyebrow"><?php esc_html_e( 'Our doctors', 'walid' ); ?></p>

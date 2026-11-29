@@ -28,7 +28,15 @@
 - Real doctor/staff photography (with permission): `[PENDING]`
 
 ## Branches (need one authoritative dataset)
-Provide a single CSV/table with all 10: official name · full address · state/region · telephone ·
+- **Branch count: 6** `[CONFIRMED by Akmal, 28 Nov 2026]`, replacing the old site's 10:
+  Ampang (HQ, Klang Valley, minor surgery) · Jalan Baru (Perai, Penang, minor surgery and
+  physiotherapy) · Tasek Gelugor (Penang, minor surgery) · Sungai Petani (Kedah, minor surgery) ·
+  Parit Buntar (Perak, general practice) · Kuala Kangsar (Perak, general practice).
+  The v1 homepage now counts published Branch posts (`walid_branch_count()`), so it follows wp-admin.
+- "18 trained doctors" and "20+ registered panels": `[PENDING owner confirmation]`. Both came from
+  the same old-site source as the outdated 10-branch figure, so they may also be out of date.
+
+Provide a single CSV/table with all 6: official name · full address · state/region · telephone ·
 WhatsApp · verified opening hours · map URL · services available · last-verified date · data owner.
 - Complete branch dataset status: `[PENDING]`
 - Which branches provide minor surgery: Ampang, Tasek Gelugor, Jalan Baru confirmed; rest `[PENDING]`

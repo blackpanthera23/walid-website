@@ -12,7 +12,7 @@ inclusion: always
 A **corporate healthcare-group website** for **Poliklinik Walid** (Walid Healthcare Group Sdn.
 Bhd., reg **1466692-A**): surgeon-led day-care **minor surgery** (hero), with rising pillars in
 **aesthetics** and **antenatal/women's health** (specialist Dr Anis), plus general practice
-across a 10-branch network. Replaces the placeholder at `poliklinikdrwalid.com`.
+across a 6-branch network. Replaces the placeholder at `poliklinikdrwalid.com`.
 
 ## Non-negotiable decisions
 - **Tone:** corporate, premium-accessible, smart-value. Scale/proof first, not anxious-clinic.
@@ -28,7 +28,7 @@ across a 10-branch network. Replaces the placeholder at `poliklinikdrwalid.com`.
   (custom CPTs/CSS/templates) + **ACF**. NO page builder (Elementor/Divi).
 
 ## Content model (CPTs — see docs/05)
-- **Branch** (×10): region = Central (Klang Valley) / North (Penang-Kedah) / Other;
+- **Branch** (×6): region = Central (Klang Valley) / North (Penang-Kedah) / Other (Perak);
   "provides minor surgery" toggle. Minor surgery hubs: Ampang (Central); Jalan Baru/Seberang
   Perai, Tasek Gelugor, Sungai Petani (North). Others = general practice.
 - **Service**: pillar (Minor Surgery=hero / Aesthetics / Antenatal / Pillar-4-TBD / General) +
@@ -115,6 +115,46 @@ TikTok 561K · Facebook 119K · Instagram 30.8K · Google 4.9 from 1,098 reviews
   navy and small gold text darkened for WCAG contrast, parent footer credit removed, "See it explained" YouTube strip.
   One supplied photo was NOT used: it is tagged AI-generated (IPTC trainedAlgorithmicMedia), which breaks the
   no-fake-clinic-imagery rule.
+- ✅ REAL CLINIC INTERIORS (28 Nov, theme 0.4.9, local only, NOT committed/deployed): 6 owner photos from the Drive
+  "WEBSITE" folder in `assets/img/clinic/interior-1..6.webp`; `walid_clinic_interior()` (helpers.php) is the fallback
+  for branch heroes + branch archive cards (one per branch by post ID, empty alt, not tied to a real branch). Not used
+  from that folder: the 2 suit "portraits" (look AI-rendered, unconfirmed), procedure/specimen + patient/child photos
+  (graphic / no consent), Malay promo flyers, event photos. Shopfronts wait on the owner naming each branch.
+- ✅ CONCEPT 5 = "v2" PROTOTYPE (28 Nov, static, `/prototype-v5/` on :8090; v1 = the current WP theme, untouched).
+  Layout after chenangclinic.com: full-bleed hero with navy wave + gold sliver, proof bar, About card, Promotions
+  carousel, Our doctors cards, photo service grid with WhatsApp pills, 2-col branch cards, community photo strip,
+  photo CTA band, 4-col footer + navy bar. Headings are Inter Bold (no Fraunces) to read differently from v1: owner to
+  confirm. Uses the owner's Drive photos: suit portraits as Dr Walid / Dr Anis cut-outs (owner asked for them after I
+  flagged they look AI-rendered), 5 Malay promo posters (dated Nov-Dec 2026, carry branch phone numbers and prices),
+  5 community-event photos (Feb 2025, Taman Nirwana), real interiors for service cards. Shopfronts named from signage:
+  Ampang = sign "017-224 8275", Jalan Baru = banner "Cawangan Jalan Baru Prai" + Walid physio centre above,
+  Tasek Gelugor = sign "017-432 9173". Sungai Petani, Kuala Kangsar, Parit Buntar show generic interiors until named.
+  Asset build script: /tmp only (sources live in ~/Downloads/WEBSITE , trailing space). Not committed, not ported.
+  v2 round 2 (owner: "beautiful"): made less like the reference (Walid arch + gold line instead of the wave, left
+  kicker headings, pillar colours, quieter card CTAs, navy footer with contact band) and added v1 features: The Walid
+  standard, real permitted Google reviews (from inc/content-data.php), real-geometry branch map linked to the list,
+  dark International band with 32-flag strip, plus `prototype-v5/international.html` (first v2 inner page).
+  Responsive verified with Playwright Chrome + WebKit at 12 sizes (320 to 1920, phone landscape, iPads): no overflow,
+  no JS errors. Playwright WebKit is cached at ~/Library/Caches/ms-playwright/webkit-2388 (playwright 1.65.1 in
+  ~/.npm/_npx/705bc6b22212b352). Not yet in v2: "See it explained" video strip, service/branch/doctor pages.
+- ✅ SPEC `v2-about-contact-and-fixes` (29 Nov, `.kiro/specs/v2-about-contact-and-fixes/`). **BRANCH COUNT IS 6**
+  (Akmal, 28 Nov): Ampang (HQ), Jalan Baru, Tasek Gelugor, Sungai Petani (minor surgery), Parit Buntar, Kuala Kangsar
+  (GP). The company profile still says 7 (incl. Simpang Ampat): owner to confirm. "18 doctors" / "20+ panels" pending.
+  Theme **0.5.0** (local only, NOT committed/deployed; manifest `docs/DEPLOY-BATCH-0.5.0.md`): /services video strip at
+  the top; /doctors photo cards + profile hero via `walid_doctor_photo()` (wp-admin photo > `assets/img/team/<slug>.webp`
+  > placeholder); homepage branch figure = published branches (`walid_branch_count()`); branch review cards via
+  `template-parts/review-card.php` with initials avatars, and the Places feed keeps reviewer photo/profile/review link
+  per Google policy (`walid_parse_google_place()`, fixture filter `walid_google_place_fixture`, docs/GOOGLE-REVIEWS.md);
+  floating WhatsApp button style restored in brand.css (it was unstyled on every page since homepage.css stopped loading).
+  v2: new `about.html` + `contact.html` (all 6 branch addresses from the company profile), nav/footer link About and
+  Contact on all 4 pages, initials avatars on reviews. Company profile facts: `docs/15-company-profile-facts.md`
+  (OCR via macOS Vision; it names CEO Dr Mohd Fareez Hairi and "Dr Ruwaida Anis" (O&G), not Dr Walid: owner to confirm).
+  Higgsfield (CLI, Starter): batch A approved ("a goo"), 6 abstract wave plates on nano_banana_pro 2k, 12 credits
+  (246 -> 234), logged in docs/CREDIT-LEDGER.csv. Wired: about-a1 / contact-a1 (v2 hero slot-plate) and doctors-a1
+  (v1 /doctors header); a2 files are alternatives. Originals in ~/walid-gen-originals/2026-11-29/. 5s loops cost 5 to
+  7.5 cr; approval gate per batch still applies. GOTCHA: the image read/artifact tools only see a newly created image
+  file after a short delay (a minute or two); retry instead of assuming the file is missing.
+  Akmal (29 Nov): "v2 can push to poliklinikdrwalid.com" = port v2 into WordPress and deploy; v1 to be archived.
 
 ## Build workflow (Kiro IDE)
 - Local WP runs via Docker (`docs/DEV.md`). Spec drives the build:
@@ -128,7 +168,7 @@ TikTok 561K · Facebook 119K · Instagram 30.8K · Google 4.9 from 1,098 reviews
 - A prior build left EMPTY social `href`s — every social icon MUST link. Don't repeat.
 - Reg number confirmed **1466692-A** (ops repo wrongly had 1476692-A).
 - Open confirmations (owner): Dr Anis exact credential · the 4th pillar · aesthetics launch scope ·
-  named-review permissions · official logo file + exact hex · all 10 branch details.
+  named-review permissions · official logo file + exact hex · all 6 branch details.
 
 ## For any agent picking this up
 1. Read `docs/00-project-brief.md`, then this file, then `project-context.md`.

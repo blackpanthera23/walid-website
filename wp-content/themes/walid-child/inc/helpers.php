@@ -459,8 +459,13 @@ function walid_video_items() {
  *
  * Each card is a real link to the video on YouTube (works without JavaScript). With JavaScript,
  * clicking swaps the thumbnail for a privacy-enhanced (youtube-nocookie) player and starts it.
+ *
+ * @param array $args { @type string $position 'bottom' (default, after page content) or 'top'
+ *                      (directly under the page heading, as on /services/). }
  */
-function walid_render_video_strip() {
+function walid_render_video_strip( $args = array() ) {
+	$args     = wp_parse_args( (array) $args, array( 'position' => 'bottom' ) );
+	$is_top   = ( 'top' === $args['position'] );
 	$dir   = get_stylesheet_directory() . '/assets/img/videos/';
 	$uri   = get_stylesheet_directory_uri() . '/assets/img/videos/';
 	$items = array();
@@ -473,7 +478,7 @@ function walid_render_video_strip() {
 		return;
 	}
 	?>
-	<section class="vid-strip reveal" aria-labelledby="vid-strip-title">
+	<section class="vid-strip<?php echo $is_top ? ' vid-strip--top' : ''; ?> reveal" aria-labelledby="vid-strip-title">
 		<div class="vid-strip-head">
 			<div>
 				<p class="eyebrow"><?php esc_html_e( 'Watch', 'walid' ); ?></p>
@@ -549,6 +554,25 @@ function walid_photo( $name ) {
 		return '';
 	}
 	return esc_url( get_stylesheet_directory_uri() . '/assets/img/photos/' . $name . '.webp' );
+}
+
+/**
+ * Real clinic interior photo (assets/img/clinic/interior-N.webp, owner-supplied, no people in frame).
+ * Used as the fallback for branches with no uploaded photo. Picks one deterministically per post so a
+ * branch keeps the same image across the archive and its own page. These are representative interiors,
+ * not tied to a specific branch, so never give them branch-specific alt text.
+ *
+ * @param int $post_id Branch post ID.
+ * @return string Escaped URL, or the neutral clinic still if no interior files exist.
+ */
+function walid_clinic_interior( $post_id = 0 ) {
+	$files = glob( get_stylesheet_directory() . '/assets/img/clinic/interior-*.webp' );
+	if ( empty( $files ) ) {
+		return esc_url( get_stylesheet_directory_uri() . '/assets/img/home/clinic.webp' );
+	}
+	sort( $files );
+	$file = $files[ absint( $post_id ) % count( $files ) ];
+	return esc_url( get_stylesheet_directory_uri() . '/assets/img/clinic/' . basename( $file ) );
 }
 
 /**
@@ -660,4 +684,181 @@ function walid_branch_google( $branch_id ) {
 		'count'  => (string) get_post_meta( $branch_id, 'branch_google_count', true ),
 		'url'    => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $name ? $name : get_the_title( $branch_id ) ),
 	);
+}
+
+/**
+ * Accent palette class for a service pillar name (same mapping as the services archive).
+ *
+ * @param string $pillar_name Pillar term name.
+ * @return string One of walid-minor, walid-antenatal, walid-aesthetic, walid-general.
+ */
+function walid_pillar_accent_class( $pillar_name ) {
+	$pillar_name = (string) $pillar_name;
+	if ( false !== stripos( $pillar_name, 'Antenatal' ) ) {
+		return 'walid-antenatal';
+	}
+	if ( false !== stripos( $pillar_name, 'Aesthetic' ) ) {
+		return 'walid-aesthetic';
+	}
+	if ( false !== stripos( $pillar_name, 'General' ) ) {
+		return 'walid-general';
+	}
+	return 'walid-minor';
+}
+
+/**
+ * The pillar a doctor leads, from the first service in doctor_lead_for.
+ *
+ * @param int $doctor_id Doctor post ID.
+ * @return array{name:string,accent:string}|null Null when the doctor leads no service.
+ */
+function walid_doctor_pillar( $doctor_id ) {
+	$lead_for = (array) get_field( 'doctor_lead_for', $doctor_id );
+	foreach ( $lead_for as $service ) {
+		$service_id = is_object( $service ) ? $service->ID : (int) $service;
+		if ( ! $service_id ) {
+			continue;
+		}
+		$terms = get_the_terms( $service_id, 'pillar' );
+		if ( $terms && ! is_wp_error( $terms ) ) {
+			$name = $terms[0]->name;
+			return array(
+				'name'   => $name,
+				'accent' => walid_pillar_accent_class( $name ),
+			);
+		}
+	}
+	return null;
+}
+
+/**
+ * A doctor's photo: the photo set in wp-admin, else the portrait bundled with the theme
+ * (assets/img/team/<post-slug>.webp), else the doctor placeholder.
+ *
+ * @param int|WP_Post $doctor Doctor post or ID.
+ * @param string      $size   Image size for an uploaded photo.
+ * @param array       $attr   Extra img attributes (class, loading).
+ * @return array{type:string,html:string} type is acf, bundled or placeholder.
+ */
+function walid_doctor_photo( $doctor, $size = 'large', $attr = array() ) {
+	$doctor = get_post( $doctor );
+	if ( ! $doctor ) {
+		return array( 'type' => 'placeholder', 'html' => '' );
+	}
+	$name  = get_the_title( $doctor );
+	$attr  = wp_parse_args( (array) $attr, array( 'loading' => 'lazy' ) );
+	$extra = '';
+	foreach ( $attr as $k => $v ) {
+		if ( 'alt' === $k || 'src' === $k ) {
+			continue;
+		}
+		$extra .= ' ' . esc_attr( $k ) . '="' . esc_attr( $v ) . '"';
+	}
+
+	$photo = get_field( 'doctor_photo', $doctor->ID );
+	if ( $photo ) {
+		$photo_id = is_array( $photo ) ? (int) $photo['ID'] : (int) $photo;
+		$html     = wp_get_attachment_image( $photo_id, $size, false, array_merge( $attr, array( 'alt' => $name ) ) );
+		if ( $html ) {
+			return array( 'type' => 'acf', 'html' => $html );
+		}
+	}
+
+	$slug = sanitize_file_name( $doctor->post_name );
+	$file = get_stylesheet_directory() . '/assets/img/team/' . $slug . '.webp';
+	if ( $slug && file_exists( $file ) ) {
+		$dims = @getimagesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		$w    = $dims ? (int) $dims[0] : 720;
+		$h    = $dims ? (int) $dims[1] : 900;
+		$src  = get_stylesheet_directory_uri() . '/assets/img/team/' . $slug . '.webp';
+		return array(
+			'type' => 'bundled',
+			'html' => '<img src="' . esc_url( $src ) . '" alt="' . esc_attr( $name ) . '" width="' . $w . '" height="' . $h . '"' . $extra . ' />',
+		);
+	}
+
+	return array(
+		'type' => 'placeholder',
+		'html' => '<img src="' . walid_placeholder( 'doctor' ) . '" alt="' . esc_attr( $name ) . '" width="600" height="600"' . $extra . ' />',
+	);
+}
+
+/**
+ * Number of published branches, so the homepage figure follows the real network.
+ *
+ * @return int
+ */
+function walid_branch_count() {
+	$counts = wp_count_posts( 'branch' );
+	$n      = ( $counts && isset( $counts->publish ) ) ? (int) $counts->publish : 0;
+	return (int) apply_filters( 'walid_branch_count', $n );
+}
+
+/**
+ * A small number as an English word (one to twelve), else the numeral.
+ *
+ * @param int $n Number.
+ * @return string
+ */
+function walid_number_word( $n ) {
+	$n     = (int) $n;
+	$words = array(
+		1  => __( 'one', 'walid' ),
+		2  => __( 'two', 'walid' ),
+		3  => __( 'three', 'walid' ),
+		4  => __( 'four', 'walid' ),
+		5  => __( 'five', 'walid' ),
+		6  => __( 'six', 'walid' ),
+		7  => __( 'seven', 'walid' ),
+		8  => __( 'eight', 'walid' ),
+		9  => __( 'nine', 'walid' ),
+		10 => __( 'ten', 'walid' ),
+		11 => __( 'eleven', 'walid' ),
+		12 => __( 'twelve', 'walid' ),
+	);
+	return isset( $words[ $n ] ) ? $words[ $n ] : number_format_i18n( $n );
+}
+
+/**
+ * Initials for a reviewer avatar: first letter of the first and last word ("Malek A." -> "MA").
+ *
+ * @param string $name Display name.
+ * @return string Up to two capital letters.
+ */
+function walid_initials( $name ) {
+	$words = preg_split( '/\s+/u', trim( wp_strip_all_tags( (string) $name ) ) );
+	$words = array_values( array_filter( array_map( static function ( $w ) {
+		return trim( $w, ".,'\"()" );
+	}, (array) $words ) ) );
+	if ( ! $words ) {
+		return '';
+	}
+	$first = mb_substr( $words[0], 0, 1 );
+	$last  = count( $words ) > 1 ? mb_substr( $words[ count( $words ) - 1 ], 0, 1 ) : '';
+	return mb_strtoupper( $first . $last );
+}
+
+/**
+ * Stable avatar colour index (0-5) for a name, so a reviewer keeps one colour everywhere.
+ * 0 navy, 1 gold, 2 blue, 3 rose, 4 mauve, 5 teal (see .av--N in brand.css).
+ *
+ * @param string $name Display name.
+ * @return int
+ */
+function walid_avatar_colour_index( $name ) {
+	return (int) ( crc32( mb_strtolower( trim( (string) $name ) ) ) % 6 );
+}
+
+/**
+ * Decorative initials avatar (hidden from screen readers; the name is read from the caption).
+ *
+ * @param string $name Display name.
+ * @return string HTML.
+ */
+function walid_avatar_html( $name ) {
+	$initials = walid_initials( $name );
+	if ( '' === $initials ) {
+		return '';
+	}
+	return '<span class="av av--' . walid_avatar_colour_index( $name ) . '" aria-hidden="true">' . esc_html( $initials ) . '</span>';
 }
