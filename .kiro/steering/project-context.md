@@ -168,6 +168,16 @@ TikTok 561K · Facebook 119K · Instagram 30.8K · Google 4.9 from 1,098 reviews
   message, end date; hides after end date); importer adds the 5 current posters. Doctor/panel counts removed.
   Astra scroll-to-top disabled (it clashed with the fab and threw a JS error once its markup was emptied).
   Step 2 (later): restyle services/branches/doctors/procedures in v2; wrap v2 template copy for translation.
+- ✅ V2 LIVE (30 Nov 2026), deployed by Kiro through wp-admin in a Chrome window Akmal logged in to (CDP-driven
+  Playwright, no passwords handled). Order: Tools > Export content backup (~/walid-gen-originals/deploy/
+  live-content-before-1.0.0.xml, 186 items) -> v1 archive theme installed INACTIVE -> walid-cpts 0.3.0 -> walid-child
+  1.0.0 (Replace installed) -> Permalinks saved -> Tools > Walid content import (5 promotions). Live checks: 9 pages
+  200, no PHP messages; 6 branches, 5 promos, 4 reviews, 1,130 reviews. IONOS panel backup was NOT confirmed by
+  Akmal before the deploy. Live plugins include LatePoint (booking), SureForms, SureCookie, SureRank, Jetpack:
+  none are used by the v2 templates (WhatsApp-only). Release zips were first tested on a clean install
+  (bin/clean-install-test.sh, port 8095). GOTCHA for wp-admin automation: the theme upload form is hidden until
+  "Upload Theme" (.upload-view-toggle) is clicked, and "Replace installed with uploaded" must be followed by a wait
+  for the "updated successfully" text (a plain load wait returns too early).
 
 ## Build workflow (Kiro IDE)
 - Local WP runs via Docker (`docs/DEV.md`). Spec drives the build:

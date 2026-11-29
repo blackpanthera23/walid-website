@@ -1,5 +1,12 @@
 # Deploy: v2 design (walid-child 1.0.0 + walid-cpts 0.3.0)
 
+**Status: deployed to poliklinikdrwalid.com on 30 Nov 2026** (by Kiro in wp-admin, Akmal logged in). Steps 2 to 7
+were run; instead of step 1 (IONOS backup, not confirmed) a full content export was saved to
+`~/walid-gen-originals/deploy/live-content-before-1.0.0.xml`. Take an IONOS backup now so there is a restore point.
+Live browser check (Chrome + WebKit, 8 pages x 7 sizes, 128 runs): no sideways scrolling, no broken images, no
+YouTube loading before a tap, no PHP messages. Only third-party findings: the SureCookie banner's small "Powered
+by SureCookie" link, and a WebKit cross-frame message from the Google Maps embed on branch pages.
+
 Takes poliklinikdrwalid.com from theme 0.4.7 (v1) to the v2 design. Spec: `.kiro/specs/v2-wordpress-port/`.
 The agent has no IONOS access: OMP or the owner runs these steps in wp-admin.
 
