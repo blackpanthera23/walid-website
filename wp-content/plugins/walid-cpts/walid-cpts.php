@@ -4,7 +4,7 @@
  * Description:       Custom post types, taxonomies, and fields for Poliklinik Walid
  *                    (Branch, Service, Doctor, Review). Kept in a plugin so the content model
  *                    survives theme switches. See docs/05-content-model.md + docs/11.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires PHP:      8.2
  * Author:            Poliklinik Walid build
  * Text Domain:       walid
@@ -95,6 +95,26 @@ function walid_register_post_types() {
 			'rewrite'       => array( 'slug' => 'procedures', 'with_front' => false ),
 			'supports'      => array( 'title', 'editor', 'thumbnail', 'excerpt' ),
 			'show_in_rest'  => true,
+		)
+	);
+
+	// --- Promotion (homepage carousel; no public single pages) ---------------
+	// Each promotion is a poster with a WhatsApp line and an end date. The homepage shows
+	// published promotions until their end date, then hides them automatically.
+	register_post_type(
+		'promotion',
+		array(
+			'labels'              => walid_cpt_labels( __( 'Promotion', 'walid' ), __( 'Promotions', 'walid' ) ),
+			'public'              => false,
+			'show_ui'             => true,
+			'show_in_menu'        => true,
+			'exclude_from_search' => true,
+			'publicly_queryable'  => false,
+			'has_archive'         => false,
+			'menu_icon'           => 'dashicons-megaphone',
+			'menu_position'       => 25,
+			'supports'            => array( 'title', 'page-attributes' ),
+			'show_in_rest'        => true,
 		)
 	);
 }

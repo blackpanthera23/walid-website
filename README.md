@@ -24,7 +24,8 @@ pillars in **aesthetics** and **antenatal/women's health**, plus general practic
 | 5. Concept 4 homepage + International section + services/branches rework | ✅ Done |
 | 6. Deployed live (IONOS, Astra 4.14.3, theme 0.4.6) | ✅ Done, 16 Nov 2026 |
 | 6b. Theme 0.5.0: /services video strip on top, doctor photo cards, 6-branch count, Google review attribution | ✅ Local, not deployed (`docs/DEPLOY-BATCH-0.5.0.md`) |
-| 6c. v2 prototype (`/prototype-v5/`): homepage, International, About, Contact | 🟡 Owner review on :8090, not ported |
+| 6c. v2 prototype (`/prototype-v5/`): homepage, International, About, Contact | ✅ Approved by Akmal, 29 Nov |
+| 6d. v2 in WordPress: theme 1.0.0 + walid-cpts 0.3.0 (v1 archived as tag `v1-final`) | 🟡 Built and checked locally; deploy per `docs/DEPLOY-BATCH-1.0.0-V2.md` |
 | 7. Real content (branches, services, doctors, reviews) | ⬜ Owner (`docs/CONTENT-CHECKLIST.md`) |
 | 8. Launch checks (licences, credentials, Google key) | ⬜ Owner (`HANDOFF.md` section 11) |
 

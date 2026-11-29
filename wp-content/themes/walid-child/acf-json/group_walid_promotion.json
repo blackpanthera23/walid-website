@@ -1,0 +1,64 @@
+{
+	"key": "group_walid_promotion",
+	"title": "Promotion details",
+	"fields": [
+		{
+			"key": "field_promo_poster",
+			"label": "Poster",
+			"name": "promo_poster",
+			"type": "image",
+			"return_format": "id",
+			"preview_size": "medium",
+			"instructions": "The poster image. Portrait or square works best.",
+			"required": 1
+		},
+		{
+			"key": "field_promo_alt",
+			"label": "Poster description (for screen readers)",
+			"name": "promo_alt",
+			"type": "textarea",
+			"rows": 2,
+			"instructions": "Describe what the poster says, in English. Example: Poster: school holiday circumcision with Dr Walid in December 2026 at Jalan Baru, Tasek Gelugor and Sungai Petani."
+		},
+		{
+			"key": "field_promo_subtitle",
+			"label": "Short line under the title",
+			"name": "promo_subtitle",
+			"type": "text",
+			"instructions": "Example: With Dr Walid, December 2026."
+		},
+		{
+			"key": "field_promo_line",
+			"label": "WhatsApp line",
+			"name": "promo_line",
+			"type": "select",
+			"choices": { "general": "General 014-252 1684", "minor_surgery": "Minor surgery 017-549 7593" },
+			"default_value": "general",
+			"wrapper": { "width": "50" }
+		},
+		{
+			"key": "field_promo_message",
+			"label": "Prefilled WhatsApp message",
+			"name": "promo_message",
+			"type": "text",
+			"instructions": "Leave empty to use: Hi, I would like to ask about <title>.",
+			"wrapper": { "width": "50" }
+		},
+		{
+			"key": "field_promo_end",
+			"label": "Show until",
+			"name": "promo_end",
+			"type": "date_picker",
+			"display_format": "d/m/Y",
+			"return_format": "Ymd",
+			"first_day": 1,
+			"instructions": "The promotion hides itself the day after this date. Leave empty to show it until you unpublish it."
+		}
+	],
+	"location": [[{ "param": "post_type", "operator": "==", "value": "promotion" }]],
+	"menu_order": 0,
+	"position": "normal",
+	"style": "default",
+	"active": true,
+	"description": "Homepage promotions carousel (v2)"
+}
