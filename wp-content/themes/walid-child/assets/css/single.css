@@ -289,6 +289,3 @@
    style and spacing, 14px, #5E5E5E on a light background (contrast 6.4:1). */
 .walid-single .gmaps-attr { margin: 0; white-space: nowrap; font-family: Roboto, Arial, sans-serif; font-size: 14px; font-weight: 400; font-style: normal; letter-spacing: normal; color: #5E5E5E; }
 .walid-single .g-notice { margin: 0; flex: 1 1 320px; font-size: .85rem; color: var(--muted); }
-
-/* Branch phone link: at least 24px tall as a tap target. */
-.walid-single a[href^="tel:"] { display: inline-block; padding-block: 3px; }

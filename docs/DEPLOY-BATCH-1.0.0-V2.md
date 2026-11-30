@@ -1,6 +1,6 @@
 # Deploy: v2 design (walid-child 1.0.0 + walid-cpts 0.3.0)
 
-**Status: deployed to poliklinikdrwalid.com on 30 Nov 2026** (by Kiro in wp-admin, Akmal logged in). Steps 2 to 7
+**Status: deployed on 30 Nov 2026, then ROLLED BACK to v1 (theme 0.5.0) the same day at Akmal's request. v2 is kept on git branch `v2` / tag `v2-live-2026-11-30`.** Original note: deployed to poliklinikdrwalid.com on 30 Nov 2026 (by Kiro in wp-admin, Akmal logged in). Steps 2 to 7
 were run; instead of step 1 (IONOS backup, not confirmed) a full content export was saved to
 `~/walid-gen-originals/deploy/live-content-before-1.0.0.xml`. Take an IONOS backup now so there is a restore point.
 Live browser check (Chrome + WebKit, 8 pages x 7 sizes, 128 runs): no sideways scrolling, no broken images, no

@@ -198,3 +198,11 @@ TikTok 561K · Facebook 119K · Instagram 30.8K · Google 4.9 from 1,098 reviews
 2. Keep the repo as the source of truth — write decisions into `/docs`, not just chat.
 3. Update the "Where we are" section above and `README.md` status table on meaningful progress.
 4. Respect the copy rules and the removed-items list in every piece of content.
+
+- ⏪ **LIVE ROLLED BACK TO V1 (30 Nov 2026, Akmal: "revert to v1, save v2 in github").** poliklinikdrwalid.com runs theme
+  **0.5.0** (v1-final) again, installed with Replace installed (same folder, so menus and pages unchanged); plugin
+  walid-cpts stays 0.3.0 (adds the unused Promotion type; 5 imported promotions remain hidden in the database); the
+  inactive "Walid Child v1 (archive)" theme is still installed. v2 is SAVED: git branch `v2`, tag `v2-live-2026-11-30`
+  (theme 1.0.0 + prototype-v5 + specs). `main` theme folder = v1-final (revert commit; prototype-v5, docs and specs
+  stay). To bring v2 back: `git checkout v2`, build `git archive --format=zip --prefix=walid-child/ HEAD:wp-content/themes/walid-child`,
+  upload with Replace installed, Settings > Permalinks > Save. Reason for the rollback was not stated.

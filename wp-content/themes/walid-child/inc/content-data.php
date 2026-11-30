@@ -17,16 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 return json_decode(
 	<<<'WALIDJSON'
 {
- "version": "2026-11-29",
+ "version": "2026-11-16",
  "images": {
   "svc-minor-surgery": "assets/img/services/minor-surgery.webp",
   "svc-aesthetics": "assets/img/services/aesthetics.webp",
-  "svc-antenatal": "assets/img/services/antenatal.webp",
-  "promo-1": "assets/v2/img/promo-1.webp",
-  "promo-2": "assets/v2/img/promo-2.webp",
-  "promo-3": "assets/v2/img/promo-3.webp",
-  "promo-4": "assets/v2/img/promo-4.webp",
-  "promo-5": "assets/v2/img/promo-5.webp"
+  "svc-antenatal": "assets/img/services/antenatal.webp"
  },
  "posts": [
   {
@@ -1071,116 +1066,6 @@ return json_decode(
     "review_pillar": "antenatal-womens-health",
     "review_topic": "pregnancy"
    }
-  },
-  {
-   "type": "promotion",
-   "slug": "school-holiday-circumcision",
-   "title": "School holiday circumcision",
-   "status": "publish",
-   "order": 1,
-   "excerpt": "",
-   "content": "",
-   "terms": {},
-   "fields": {
-    "promo_subtitle": "With Dr Walid, December 2026",
-    "promo_line": "minor_surgery",
-    "promo_message": "Hi, I would like to ask about the school holiday circumcision promotion.",
-    "promo_end": "20261231",
-    "promo_alt": "Poster: school holiday circumcision promotion with Dr Walid in December 2026 at Jalan Baru, Tasek Gelugor and Sungai Petani. Laser technique and glue closure, for children aged 4 and up."
-   },
-   "refs": {},
-   "images": {
-    "promo_poster": "promo-1"
-   },
-   "meta": {}
-  },
-  {
-   "type": "promotion",
-   "slug": "dr-walid-visiting-days-north",
-   "title": "Dr Walid's visiting days up North",
-   "status": "publish",
-   "order": 2,
-   "excerpt": "",
-   "content": "",
-   "terms": {},
-   "fields": {
-    "promo_subtitle": "3 to 23 December 2026",
-    "promo_line": "minor_surgery",
-    "promo_message": "Hi, I would like to book Dr Walid's visiting day in the North.",
-    "promo_end": "20261223",
-    "promo_alt": "Poster: Dr Walid's visiting days at Sungai Petani, Tasek Gelugor and Jalan Baru from 3 to 23 December 2026, for moles, lipoma, cysts, keloid, xanthelasma and other skin lumps."
-   },
-   "refs": {},
-   "images": {
-    "promo_poster": "promo-2"
-   },
-   "meta": {}
-  },
-  {
-   "type": "promotion",
-   "slug": "free-2d-scan-jaundice-check",
-   "title": "Free 2D scan and newborn jaundice check",
-   "status": "publish",
-   "order": 3,
-   "excerpt": "",
-   "content": "",
-   "terms": {},
-   "fields": {
-    "promo_subtitle": "Tasek Gelugor and Sungai Petani",
-    "promo_line": "general",
-    "promo_message": "Hi, I would like to ask about the free 2D scan and newborn jaundice check.",
-    "promo_end": "20261231",
-    "promo_alt": "Poster: Amal Walid free programme. 2D pregnancy scan at Tasek Gelugor and newborn jaundice check at Sungai Petani, by appointment."
-   },
-   "refs": {},
-   "images": {
-    "promo_poster": "promo-3"
-   },
-   "meta": {}
-  },
-  {
-   "type": "promotion",
-   "slug": "free-nebuliser-suction-children",
-   "title": "Free nebuliser and suction for children",
-   "status": "publish",
-   "order": 4,
-   "excerpt": "",
-   "content": "",
-   "terms": {},
-   "fields": {
-    "promo_subtitle": "Parit Buntar, 15 places a day",
-    "promo_line": "general",
-    "promo_message": "Hi, I would like to ask about the free nebuliser and suction programme at Parit Buntar.",
-    "promo_end": "20261231",
-    "promo_alt": "Poster: Amal Walid free programme. Saline nebuliser and suction for children from newborn to 12 years at Parit Buntar, 15 places a day, by appointment."
-   },
-   "refs": {},
-   "images": {
-    "promo_poster": "promo-4"
-   },
-   "meta": {}
-  },
-  {
-   "type": "promotion",
-   "slug": "year-end-minor-surgery-panel-offer",
-   "title": "Year-end minor surgery offer for panel patients",
-   "status": "publish",
-   "order": 5,
-   "excerpt": "",
-   "content": "",
-   "terms": {},
-   "fields": {
-    "promo_subtitle": "Until 31 December 2026",
-    "promo_line": "minor_surgery",
-    "promo_message": "Hi, I would like to ask about the year-end minor surgery offer for panel patients.",
-    "promo_end": "20261231",
-    "promo_alt": "Poster: year-end minor surgery offer for panel patients at Tasek Gelugor, Jalan Baru and Sungai Petani, 10 November to 31 December 2026."
-   },
-   "refs": {},
-   "images": {
-    "promo_poster": "promo-5"
-   },
-   "meta": {}
   }
  ]
 }

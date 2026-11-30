@@ -355,9 +355,7 @@ add_action( 'wp_footer', 'walid_floating_whatsapp' );
  */
 function walid_font_preload() {
 	$base = get_stylesheet_directory_uri() . '/assets/fonts/';
-	// v2 pages use Inter only.
-	$files = ( function_exists( 'walid_is_v2_page' ) && walid_is_v2_page() ) ? array( 'inter-latin.woff2' ) : array( 'fraunces-latin.woff2', 'inter-latin.woff2' );
-	foreach ( $files as $file ) {
+	foreach ( array( 'fraunces-latin.woff2', 'inter-latin.woff2' ) as $file ) {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( $base . $file ) );
 	}
 }
@@ -388,6 +386,3 @@ function walid_acf_json_load_point( $paths ) {
 	return $paths;
 }
 add_filter( 'acf/settings/load_json', 'walid_acf_json_load_point' );
-
-// v2 design (theme 1.0.0): v2 header and footer site-wide; full v2 homepage, International, About, Contact.
-require_once get_stylesheet_directory() . '/inc/v2.php';

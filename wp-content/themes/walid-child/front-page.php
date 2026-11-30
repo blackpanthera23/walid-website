@@ -1,442 +1,628 @@
 <?php
 /**
- * Front page (v2 homepage).
+ * Front page: Poliklinik Walid homepage (Concept 4, editorial split layout).
  *
- * v2 design, generated from prototype-v5/index.html by bin/build-v2-templates.py, then wired to WordPress data.
+ * Ported from /prototype-v4. Data comes from the theme helpers and CPTs where it exists (stats, branches,
+ * permitted reviews, WhatsApp routing); copy falls back to approved text otherwise. Minor surgery stays the
+ * hero pillar. Styles: assets/css/home.css. Motion: assets/js/home.js (reduced-motion safe).
+ * Header, footer and the floating WhatsApp button are the theme's own.
  *
  * @package walid
  */
 
-$u = walid_v2_urls();
-walid_v2_open( array( 'current' => '', 'theme_color' => '#232B8F' ) );
-?>
-<?php
-$walid_b     = walid_v2_branches();
-$walid_nb    = count( $walid_b );
-$walid_nms   = count( array_filter( $walid_b, static function ( $b ) { return $b['minor']; } ) );
-$walid_stats = walid_stats();
+get_header();
+
+$stats      = walid_stats();
+$wa_general = walid_whatsapp_url( 'general', __( 'Hi Poliklinik Walid, I have a question.', 'walid' ) );
+$wa_surgery = walid_whatsapp_url( 'minor_surgery', __( 'Hi, I would like to ask about minor surgery.', 'walid' ) );
+$img        = trailingslashit( get_stylesheet_directory_uri() ) . 'assets/img/';
+
+/**
+ * Small local helpers (kept in the template so the page stays self-contained).
+ */
+$stat_parts = static function ( $value ) {
+	$value = trim( (string) $value );
+	if ( ! preg_match( '/^([0-9][0-9.,]*)\s*([A-Za-z%]*)$/', $value, $m ) ) {
+		return array( 0.0, '', 0 );
+	}
+	return array( (float) str_replace( ',', '', $m[1] ), $m[2], false !== strpos( $m[1], '.' ) ? 1 : 0 );
+};
+$page_url   = static function ( $slug ) {
+	$page = get_page_by_path( $slug );
+	return $page ? get_permalink( $page ) : home_url( '/' . $slug . '/' );
+};
+$archive    = static function ( $post_type ) {
+	$link = get_post_type_archive_link( $post_type );
+	return $link ? $link : home_url( '/' );
+};
+$phone_fmt  = static function ( $e164 ) {
+	$national = '0' . substr( preg_replace( '/\D/', '', (string) $e164 ), 2 );
+	return preg_replace( '/^(\d{3})(\d{3})(\d{4})$/', '$1-$2 $3', $national );
+};
+$social_url = static function ( $label ) {
+	foreach ( walid_social_links() as $s ) {
+		if ( strtolower( $s['label'] ) === strtolower( $label ) ) {
+			return $s['url'];
+		}
+	}
+	return '';
+};
+
+// Minor surgery service page if it exists, else the services archive.
+$minor_service = get_posts(
+	array(
+		'post_type'      => 'service',
+		'posts_per_page' => 1,
+		'name'           => 'minor-surgery',
+	)
+);
+$minor_url     = $minor_service ? get_permalink( $minor_service[0] ) : $archive( 'service' );
+
+list( $tt_n, $tt_s, $tt_d ) = $stat_parts( $stats['tiktok'] );
+list( $fb_n, $fb_s, $fb_d ) = $stat_parts( $stats['facebook'] );
+list( $rt_n, , $rt_d )      = $stat_parts( $stats['rating'] );
+$branch_count               = walid_branch_count();
+$hero_default               = walid_photo( 'surgeon-bright' ) ? walid_photo( 'surgeon-bright' ) : $img . 'home/clinic.webp';
+$hero_image                 = apply_filters( 'walid_home_hero_image', $hero_default );
+$intl_countries             = walid_international_countries();
+$intl_count                 = count( $intl_countries );
 ?>
 
+<main class="walid-home" id="primary">
 
-<!-- ============================ HERO ============================ -->
-<section class="hero" id="top">
-	<div class="hero-bg" aria-hidden="true"></div>
-	<div class="container hero-grid">
-		<div class="hero-copy">
-			<p class="kicker" data-rise><i></i>Walid Healthcare Group</p>
-			<h1 data-rise>Surgeon-led care for the whole family</h1>
-			<p class="lead" data-rise>Day-care minor surgery, antenatal care, aesthetics and general practice across our clinics in the Klang Valley and the North.</p>
-			<div class="hero-actions" data-rise>
-				<a class="pill pill-wa" href="https://wa.me/60142521684?text=Hi%20Poliklinik%20Walid%2C%20I%20have%20a%20question." target="_blank" rel="noopener">
-					<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp us</span>
-				</a>
-				<a class="pill pill-outline" href="#services"><span>View services</span></a>
+	<!-- 1. HERO -->
+	<section class="wh-hero" id="top">
+		<div class="wh-container wh-hero-grid">
+			<div class="wh-hero-media">
+				<span class="wh-media-outline" aria-hidden="true"></span>
+				<div class="wh-media-frame" data-wipe>
+					<img class="wh-media-img" data-parallax="0.08" src="<?php echo esc_url( $hero_image ); ?>" alt="<?php esc_attr_e( 'A surgeon at work in an operating theatre (illustrative image)', 'walid' ); ?>" width="1080" height="1350" fetchpriority="high" />
+				</div>
+				<div class="wh-chip wh-chip-rating" data-pop="0">
+					<span class="wh-chip-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+					<span><?php echo wp_kses( sprintf( /* translators: 1: rating, 2: review count */ __( '<b>%1$s</b> from %2$s Google reviews', 'walid' ), esc_html( $stats['rating'] ), esc_html( $stats['reviews'] ) ), array( 'b' => array() ) ); ?></span>
+				</div>
+				<div class="wh-chip wh-chip-day" data-pop="1">
+					<svg class="wh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					<span><?php esc_html_e( 'Assessed, treated, home the same day', 'walid' ); ?></span>
+				</div>
 			</div>
-		</div>
 
-		<div class="hero-team">
-			<span class="halo" aria-hidden="true"><i></i></span>
-			<figure class="hero-doc hero-doc--walid">
-				<img src="<?php echo esc_url( walid_v2_img( 'dr-walid.webp' ) ); ?>" alt="Dr Walid Utagha" width="314" height="1150" fetchpriority="high" />
-				<figcaption class="doc-chip" data-pop><b>Dr Walid Utagha</b><span>Minor surgery</span></figcaption>
-			</figure>
-			<figure class="hero-doc hero-doc--anis">
-				<img src="<?php echo esc_url( walid_v2_img( 'dr-anis.webp' ) ); ?>" alt="Dr Anis" width="283" height="1150" />
-				<figcaption class="doc-chip doc-chip--rose" data-pop><b>Dr Anis</b><span>Antenatal &amp; women&rsquo;s health</span></figcaption>
-			</figure>
-		</div>
-	</div>
-
-	<!-- The Walid arch: a single navy dome with a gold hairline above it. -->
-	<svg class="hero-arch" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-		<path class="arch-line" d="M0 127C400 27 1040 27 1440 127" />
-		<path class="arch-fill" d="M0 160V146C400 52 1040 52 1440 146V160Z" />
-	</svg>
-</section>
-
-<!-- ============================ PROOF ============================ -->
-<div class="proof-wrap">
-	<div class="container">
-		<?php walid_v2_proof(); ?>
-	</div>
-</div>
-
-<!-- ============================ ABOUT + WALID STANDARD ============================ -->
-<section class="band band-cream" id="about">
-	<div class="container">
-		<div class="about-card" data-reveal>
-			<div class="about-copy">
-				<p class="kicker"><i></i>About us</p>
-				<h2>Poliklinik Walid</h2>
-				<p>Poliklinik Walid is a network of clinics under Walid Healthcare Group Sdn. Bhd., led by our principal doctor, Dr Walid Utagha. We are known for day-care minor surgery: you are assessed, treated in one visit and home the same day.</p>
-				<p>Our surgical centres in Ampang, Jalan Baru, Tasek Gelugor and Sungai Petani are backed by general practice across the network, with antenatal care, aesthetics and physiotherapy alongside.</p>
-				<ul class="facts">
-					<?php if ( $walid_nb ) : ?><li><b><?php echo esc_html( $walid_nb ); ?></b><span><?php esc_html_e( 'branches', 'walid' ); ?></span></li><?php endif; ?>
-					<?php if ( $walid_nms ) : ?><li><b><?php echo esc_html( $walid_nms ); ?></b><span><?php esc_html_e( 'minor surgery centres', 'walid' ); ?></span></li><?php endif; ?>
-					<li><b>2021</b><span><?php esc_html_e( 'founded', 'walid' ); ?></span></li>
+			<div class="wh-hero-copy">
+				<p class="wh-eyebrow" data-hero="0"><?php esc_html_e( 'Walid Healthcare Group', 'walid' ); ?></p>
+				<h1 data-split data-hero="1"><?php esc_html_e( 'Hospital-grade minor surgery, done in a day.', 'walid' ); ?></h1>
+				<p class="wh-lead" data-hero="2"><?php esc_html_e( 'Surgeon-led day-care across our Central and Northern centres. The smart choice hundreds of thousands already trust.', 'walid' ); ?></p>
+				<div class="wh-hero-actions" data-hero="3">
+					<a class="wh-btn wh-btn-wa" data-magnet href="<?php echo $wa_general; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>" target="_blank" rel="noopener">
+						<svg class="wh-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wh-i-wa"/></svg><span><?php esc_html_e( 'WhatsApp us', 'walid' ); ?></span>
+					</a>
+					<a class="wh-btn wh-btn-outline" data-magnet href="#services"><span><?php esc_html_e( 'Explore services', 'walid' ); ?></span></a>
+				</div>
+				<ul class="wh-hero-proof" data-hero="4">
+					<li><b><?php echo esc_html( $stats['tiktok'] ); ?></b><span><?php esc_html_e( 'on TikTok', 'walid' ); ?></span></li>
+					<li><b><?php echo esc_html( $stats['facebook'] ); ?></b><span><?php esc_html_e( 'on Facebook', 'walid' ); ?></span></li>
+					<li><b><?php echo esc_html( $stats['rating'] ); ?>&#9733;</b><span><?php esc_html_e( 'Google rating', 'walid' ); ?></span></li>
 				</ul>
-				<a class="text-link" href="<?php echo esc_url( $u['about'] ); ?>">About &amp; governance <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 			</div>
-			<figure class="about-photo">
-				<img src="<?php echo esc_url( walid_v2_img( 'about.webp' ) ); ?>" alt="Reception counter at a Poliklinik Walid clinic" width="960" height="720" loading="lazy" />
-			</figure>
+		</div>
+		<a class="wh-scroll-cue" href="#about" aria-label="<?php esc_attr_e( 'Scroll to the next section', 'walid' ); ?>"><i></i><span><?php esc_html_e( 'Scroll', 'walid' ); ?></span></a>
+	</section>
+
+	<!-- 2. WHO WE ARE -->
+	<section class="wh-section wh-who" id="about">
+		<div class="wh-container wh-split">
+			<div class="wh-split-head">
+				<p class="wh-eyebrow" data-reveal><?php esc_html_e( 'Who we are', 'walid' ); ?></p>
+				<h2 class="wh-h-display" data-split><?php esc_html_e( 'A surgeon-led healthcare group, trusted by hundreds of thousands.', 'walid' ); ?></h2>
+			</div>
+			<div class="wh-split-body">
+				<p data-reveal data-d="1"><?php
+				$who_we_are = $branch_count
+					/* translators: %s: number of clinics as a word, e.g. "six" */
+					? sprintf( __( '<strong>Poliklinik Walid</strong> is a network of %s clinics under Walid Healthcare Group Sdn. Bhd. We are built around day-care minor surgery: you are assessed by a surgeon, treated in one visit and home the same day.', 'walid' ), esc_html( walid_number_word( $branch_count ) ) )
+					: __( '<strong>Poliklinik Walid</strong> is a network of clinics under Walid Healthcare Group Sdn. Bhd. We are built around day-care minor surgery: you are assessed by a surgeon, treated in one visit and home the same day.', 'walid' );
+				echo wp_kses( $who_we_are, array( 'strong' => array() ) );
+				?></p>
+				<p data-reveal data-d="2"><?php esc_html_e( 'Our surgical centres in Ampang, Seberang Perai, Tasek Gelugor and Sungai Petani are backed by general practice across the network, with aesthetics and antenatal care, led by a dedicated specialist, growing alongside.', 'walid' ); ?></p>
+				<div class="wh-btn-row" data-reveal data-d="3">
+					<a class="wh-btn wh-btn-navy" href="<?php echo esc_url( $page_url( 'about' ) ); ?>"><span><?php esc_html_e( 'About Walid', 'walid' ); ?></span></a>
+					<a class="wh-btn wh-btn-outline" href="<?php echo esc_url( $archive( 'doctor' ) ); ?>"><span><?php esc_html_e( 'Meet our doctors', 'walid' ); ?></span></a>
+				</div>
+			</div>
 		</div>
 
-		<header class="sec-head sec-head--center" data-reveal>
-			<div>
-				<p class="kicker"><i></i>The Walid standard</p>
-				<h2>What you can expect, every visit</h2>
-			</div>
-		</header>
-		<ul class="standard" data-group>
-			<li>
-				<span class="std-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 40 10v12c0 10-7 18-16 22C15 40 8 32 8 22V10z"/><path d="m17 24 5 5 9-10"/></svg></span>
-				<h3>Surgeon-led</h3>
-				<p>Assessed by experienced, MMC-registered doctors who explain every option clearly.</p>
-			</li>
-			<li>
-				<span class="std-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 13v11l7 4"/></svg></span>
-				<h3>Day-care</h3>
-				<p>Treated in one visit and home the same day, with less time away from work and family.</p>
-			</li>
-			<li>
-				<span class="std-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="9"/><path d="M24 16v16M16 24h16"/></svg></span>
-				<h3>Hospital-grade</h3>
-				<p>The clinical standard you would expect from a hospital, at the speed and price of a clinic.</p>
-			</li>
-			<li>
-				<span class="std-ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32v22H22l-9 8v-8H8z"/><path d="M16 19h16M16 25h9"/></svg></span>
-				<h3>Always reachable</h3>
-				<p>Message our team on WhatsApp before and after your visit. A real person replies.</p>
-			</li>
-		</ul>
-	</div>
-</section>
-
-<!-- ============================ SERVICES ============================ -->
-<section class="band band-white" id="services">
-	<div class="container">
-		<header class="sec-head" data-reveal>
-			<div>
-				<p class="kicker"><i></i>Our services</p>
-				<h2>Care for every stage of life</h2>
-			</div>
-			<a class="text-link" href="<?php echo esc_url( $u['services'] ); ?>">See all services <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-		</header>
-
-		<div class="svc-grid" data-group>
-			<article class="svc svc--feature p-minor">
-				<div class="svc-media"><img src="<?php echo esc_url( walid_v2_img( 'svc-minor.webp' ) ); ?>" alt="Dr Walid giving local anaesthetic before a minor procedure" width="720" height="1018" loading="lazy" /><span class="tag">Our specialty</span></div>
-				<div class="svc-body">
-					<p class="pillar">Minor surgery</p>
-					<h3>Minor surgery, done in a day</h3>
-					<p>Surgeon-led day-care minor surgery at our Central and Northern centres.</p>
-					<ul class="chips"><li>Lipoma</li><li>Cysts</li><li>Moles &amp; skin tags</li><li>Warts</li><li>Xanthelasma</li><li>Circumcision</li></ul>
-					<a class="pill pill-wa pill-sm" href="https://wa.me/60175497593?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20minor%20surgery." target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp the surgery team</span></a>
-				</div>
-			</article>
-			<article class="svc p-women">
-				<div class="svc-media"><img src="<?php echo esc_url( walid_v2_img( 'svc-antenatal.webp' ) ); ?>" alt="Antenatal room with an ultrasound machine" width="800" height="500" loading="lazy" /></div>
-				<div class="svc-body">
-					<p class="pillar">Women&rsquo;s health</p>
-					<h3>Antenatal care</h3>
-					<p>Antenatal care led by a dedicated doctor.</p>
-					<a class="wa-link" href="https://wa.me/60142521684?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20antenatal%20care." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Ask on WhatsApp</a>
-				</div>
-			</article>
-			<article class="svc p-women">
-				<div class="svc-media"><img src="<?php echo esc_url( walid_v2_img( 'svc-scan.webp' ) ); ?>" alt="Scan room with an ultrasound machine and examination bed" width="800" height="500" loading="lazy" /></div>
-				<div class="svc-body">
-					<p class="pillar">Women&rsquo;s health</p>
-					<h3>Pregnancy scan</h3>
-					<p>Pregnancy checks from 7 weeks of gestation.</p>
-					<a class="wa-link" href="https://wa.me/60142521684?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20a%20pregnancy%20scan." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Ask on WhatsApp</a>
-				</div>
-			</article>
-			<article class="svc p-aes">
-				<div class="svc-media"><img src="<?php echo esc_url( walid_v2_img( 'svc-aesthetic.webp' ) ); ?>" alt="Treatment room with a padded bed" width="800" height="500" loading="lazy" /></div>
-				<div class="svc-body">
-					<p class="pillar">Aesthetics</p>
-					<h3>Wellness &amp; aesthetics</h3>
-					<p>Doctor-led wellness and aesthetic treatments.</p>
-					<a class="wa-link" href="https://wa.me/60142521684?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20wellness%20and%20aesthetic%20treatments." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Ask on WhatsApp</a>
-				</div>
-			</article>
-			<article class="svc p-family">
-				<div class="svc-media"><img src="<?php echo esc_url( walid_v2_img( 'svc-outpatient.webp' ) ); ?>" alt="Doctor's consultation room" width="800" height="500" loading="lazy" /></div>
-				<div class="svc-body">
-					<p class="pillar">Family practice</p>
-					<h3>Outpatient care</h3>
-					<p>Treatment for fever, cough, cold and more.</p>
-					<a class="wa-link" href="https://wa.me/60142521684?text=Hi%2C%20I%20would%20like%20to%20see%20a%20doctor." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Ask on WhatsApp</a>
-				</div>
-			</article>
-			<article class="svc p-family">
-				<div class="svc-media"><img src="<?php echo esc_url( walid_v2_img( 'svc-knee.webp' ) ); ?>" alt="Examination room with anatomy models on the shelf" width="800" height="500" loading="lazy" /></div>
-				<div class="svc-body">
-					<p class="pillar">Family practice</p>
-					<h3>Knee injection</h3>
-					<p>PRP knee injections and treatment for knee pain.</p>
-					<a class="wa-link" href="https://wa.me/60142521684?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20knee%20injections." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Ask on WhatsApp</a>
-				</div>
-			</article>
-			<article class="svc p-family">
-				<div class="svc-media"><img src="<?php echo esc_url( walid_v2_img( 'svc-physio.webp' ) ); ?>" alt="Walid physiotherapy and rehabilitation centre signboard above the Jalan Baru clinic" width="800" height="500" loading="lazy" /></div>
-				<div class="svc-body">
-					<p class="pillar">Family practice</p>
-					<h3>Physiotherapy</h3>
-					<p>Physiotherapy, including rehabilitation.</p>
-					<a class="wa-link" href="https://wa.me/60142521684?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20physiotherapy." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Ask on WhatsApp</a>
-				</div>
-			</article>
-			<article class="svc p-women">
-				<div class="svc-media"><img src="<?php echo esc_url( walid_v2_img( 'svc-mother-child.webp' ) ); ?>" alt="Treatment room with a child-friendly poster on the wall" width="800" height="500" loading="lazy" /></div>
-				<div class="svc-body">
-					<p class="pillar">Women&rsquo;s health</p>
-					<h3>Mother &amp; child health</h3>
-					<p>Health checks for mother and child.</p>
-					<a class="wa-link" href="https://wa.me/60142521684?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20mother%20and%20child%20health%20checks." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Ask on WhatsApp</a>
-				</div>
-			</article>
+		<div class="wh-container">
+			<ul class="wh-stats" data-reveal-group>
+				<?php if ( $branch_count ) : ?>
+				<li>
+					<b><i data-count="<?php echo esc_attr( $branch_count ); ?>" data-decimals="0"><?php echo esc_html( $branch_count ); ?></i></b>
+					<span><?php esc_html_e( 'branches, Central and North', 'walid' ); ?></span>
+				</li>
+				<?php endif; ?>
+				<li>
+					<?php if ( $social_url( 'TikTok' ) ) : ?><a class="wh-stat-link" href="<?php echo esc_url( $social_url( 'TikTok' ) ); ?>" target="_blank" rel="noopener"><?php endif; ?>
+					<b><i data-count="<?php echo esc_attr( $tt_n ); ?>" data-decimals="<?php echo esc_attr( $tt_d ); ?>"><?php echo esc_html( $tt_n ); ?></i><?php echo esc_html( $tt_s ); ?></b>
+					<span><?php esc_html_e( 'TikTok followers', 'walid' ); ?></span>
+					<?php if ( $social_url( 'TikTok' ) ) : ?></a><?php endif; ?>
+				</li>
+				<li>
+					<?php if ( $social_url( 'Facebook' ) ) : ?><a class="wh-stat-link" href="<?php echo esc_url( $social_url( 'Facebook' ) ); ?>" target="_blank" rel="noopener"><?php endif; ?>
+					<b><i data-count="<?php echo esc_attr( $fb_n ); ?>" data-decimals="<?php echo esc_attr( $fb_d ); ?>"><?php echo esc_html( $fb_n ); ?></i><?php echo esc_html( $fb_s ); ?></b>
+					<span><?php esc_html_e( 'Facebook followers', 'walid' ); ?></span>
+					<?php if ( $social_url( 'Facebook' ) ) : ?></a><?php endif; ?>
+				</li>
+				<li>
+					<b><i data-count="<?php echo esc_attr( $rt_n ); ?>" data-decimals="<?php echo esc_attr( $rt_d ); ?>"><?php echo esc_html( $stats['rating'] ); ?></i><em>&#9733;</em></b>
+					<span><?php echo esc_html( sprintf( /* translators: %s: review count */ __( 'from %s Google reviews', 'walid' ), $stats['reviews'] ) ); ?></span>
+				</li>
+			</ul>
 		</div>
+	</section>
 
-		<div class="also" data-reveal>
-			<p>Also available</p>
-			<ul class="chips chips--light"><li>Immunisation</li><li>Nebuliser &amp; suction</li><li>Family planning</li><li>Fertility treatment</li><li>ENT</li><li>Men&rsquo;s health</li><li>Occupational health</li><li>Medispa</li></ul>
+	<!-- 3. THE WALID STANDARD -->
+	<section class="wh-section wh-standard">
+		<div class="wh-container">
+			<header class="wh-center-head">
+				<p class="wh-eyebrow" data-reveal><?php esc_html_e( 'The Walid standard', 'walid' ); ?></p>
+				<h2 class="wh-h-display" data-split><?php esc_html_e( 'What you can expect, every visit.', 'walid' ); ?></h2>
+			</header>
+			<ul class="wh-pillars4" data-reveal-group>
+				<li>
+					<svg class="wh-draw" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M24 4 40 10v12c0 10-7 18-16 22C15 40 8 32 8 22V10z"/><path pathLength="1" d="m17 24 5 5 9-10"/></svg>
+					<h3><?php esc_html_e( 'Surgeon-led', 'walid' ); ?></h3>
+					<p><?php esc_html_e( 'Assessed by experienced, MMC-registered doctors who explain every option clearly.', 'walid' ); ?></p>
+				</li>
+				<li>
+					<svg class="wh-draw" viewBox="0 0 48 48" aria-hidden="true"><circle pathLength="1" cx="24" cy="24" r="17"/><path pathLength="1" d="M24 13v11l7 4"/></svg>
+					<h3><?php esc_html_e( 'Day-care', 'walid' ); ?></h3>
+					<p><?php esc_html_e( 'Treated in one visit and home the same day, with less time away from work and family.', 'walid' ); ?></p>
+				</li>
+				<li>
+					<svg class="wh-draw" viewBox="0 0 48 48" aria-hidden="true"><rect pathLength="1" x="8" y="8" width="32" height="32" rx="9"/><path pathLength="1" d="M24 16v16M16 24h16"/></svg>
+					<h3><?php esc_html_e( 'Hospital-grade', 'walid' ); ?></h3>
+					<p><?php esc_html_e( 'The clinical standard you would expect from a hospital, at the speed and price of a clinic.', 'walid' ); ?></p>
+				</li>
+				<li>
+					<svg class="wh-draw" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M8 10h32v22H22l-9 8v-8H8z"/><path pathLength="1" d="M16 19h16M16 25h9"/></svg>
+					<h3><?php esc_html_e( 'Always reachable', 'walid' ); ?></h3>
+					<p><?php esc_html_e( 'Message our team on WhatsApp before and after your visit. A real person replies.', 'walid' ); ?></p>
+				</li>
+			</ul>
 		</div>
-	</div>
-</section>
+	</section>
 
-<!-- ============================ DOCTORS ============================ -->
-<section class="band band-cool" id="doctors">
-	<div class="container">
-		<header class="sec-head" data-reveal>
-			<div>
-				<p class="kicker"><i></i>Our doctors</p>
-				<h2>The people behind every visit</h2>
-			</div>
-			<a class="text-link" href="<?php echo esc_url( $u['doctors'] ); ?>">All doctors <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-		</header>
-
-		<div class="doc-grid" data-group>
-			<article class="doc-card p-minor">
-				<div class="doc-photo"><img src="<?php echo esc_url( walid_v2_img( 'dr-walid.webp' ) ); ?>" alt="Dr Walid Utagha" width="314" height="1150" loading="lazy" /></div>
-				<div class="doc-body">
-					<p class="pillar">Minor surgery</p>
-					<h3><a href="<?php echo esc_url( walid_v2_doctor_url( 'dr-walid' ) ); ?>">Dr Walid Utagha</a></h3>
-					<p class="doc-role">Principal doctor</p>
-					<p class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>Ampang HQ, with visiting days in the North</p>
-				</div>
-			</article>
-			<article class="doc-card p-women">
-				<div class="doc-photo"><img src="<?php echo esc_url( walid_v2_img( 'dr-anis.webp' ) ); ?>" alt="Dr Anis" width="283" height="1150" loading="lazy" /></div>
-				<div class="doc-body">
-					<p class="pillar">Antenatal &amp; women&rsquo;s health</p>
-					<h3><a href="<?php echo esc_url( walid_v2_doctor_url( 'dr-anis' ) ); ?>">Dr Anis</a></h3>
-					<p class="doc-role">Lead doctor</p>
-					<p class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg>Ampang</p>
-				</div>
-			</article>
-			<article class="doc-card doc-card--team">
-				<h3>Resident doctors at every branch</h3>
-				<p>MMC-registered resident doctors run each clinic day to day. Ask us who is on duty at the clinic nearest you.</p>
-				<a class="pill pill-wa pill-sm" href="https://wa.me/60142521684?text=Hi%2C%20which%20doctor%20is%20on%20duty%20at%20my%20nearest%20branch%3F" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>Ask who is on duty</span></a>
-			</article>
-		</div>
-	</div>
-</section>
-
-<!-- ============================ REVIEWS ============================ -->
-<!-- Initials avatar colours: crc32(lowercase name) % 6, as walid_avatar_colour_index() in v1. Noor A. also hashes to 5 (same as Malek A.), so it steps to the next free colour, 0. -->
-<section class="band band-white" id="reviews">
-	<div class="container">
-		<header class="sec-head" data-reveal>
-			<div>
-				<p class="kicker"><i></i>What patients say</p>
-				<h2>In their own words</h2>
-			</div>
-		</header>
-		<div class="rev-grid" data-group>
-			<?php $walid_s = walid_stats(); ?>
-			<div class="rev-score">
-				<p class="rev-num"><?php echo esc_html( $walid_s['rating'] ); ?></p>
-				<?php echo walid_v2_stars( 5, 'stars' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-				<p><?php echo esc_html( sprintf( /* translators: %s: count */ __( 'from %s Google reviews', 'walid' ), $walid_s['reviews'] ) ); ?></p>
-				<a class="pill pill-ghost pill-sm" href="https://www.google.com/maps/place/Poliklinik+Walid+Ampang/@3.1468426,101.7504647,17z" target="_blank" rel="noopener"><span><?php esc_html_e( 'Read reviews on Google', 'walid' ); ?></span></a>
-			</div>
-			<?php foreach ( walid_v2_reviews( 4 ) as $r ) : ?>
-				<figure class="rev">
-					<?php echo walid_v2_stars( $r['rating'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<blockquote><?php echo esc_html( $r['quote'] ); ?></blockquote>
-					<figcaption><?php echo walid_avatar_html( $r['author'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span class="rev-who"><b><?php echo esc_html( $r['author'] ); ?></b><span><?php echo esc_html( $r['label'] ); ?></span></span></figcaption>
-				</figure>
-			<?php endforeach; ?>
-		</div>
-	</div>
-</section>
-
-<!-- ============================ BRANCHES + MAP ============================ -->
-<section class="band band-cream" id="branches">
-	<div class="container">
-		<header class="sec-head" data-reveal>
-			<div>
-				<p class="kicker"><i></i>Our branches</p>
-				<h2>Find the clinic nearest you</h2>
-			</div>
-			<a class="text-link" href="<?php echo esc_url( $u['branches'] ); ?>">All branches <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-		</header>
-
-		<div class="net" data-reveal>
-			<figure class="net-map" aria-label="Map of Peninsular Malaysia showing our branches">
-				<svg viewBox="0 0 640 590" role="img" aria-labelledby="mapTitle">
-					<title id="mapTitle">Peninsular Malaysia with Poliklinik Walid branches at Ampang, Jalan Baru, Tasek Gelugor, Sungai Petani, Parit Buntar and Kuala Kangsar</title>
-					<g transform="translate(140 10)">
-						<path class="land" d="M56.9 40.8 L58.8 36.1 L61.1 20.8 L62.7 17.8 L66.7 16.3 L71.1 16.7 L79.5 30.0 L101.4 38.2 L107.9 40.2 L116.6 36.9 L120.4 39.0 L124.4 42.4 L126.7 51.8 L132.4 60.5 L143.9 59.2 L147.9 60.5 L150.4 60.7 L152.6 68.4 L153.7 81.6 L152.6 89.4 L144.3 100.4 L143.2 107.9 L147.5 112.5 L153.2 117.5 L156.4 121.3 L159.8 120.7 L164.1 118.1 L168.0 111.6 L170.7 106.1 L185.4 99.8 L200.6 94.2 L202.7 94.8 L205.1 97.3 L210.0 105.4 L212.8 107.1 L217.0 107.9 L224.1 107.1 L232.4 102.5 L236.7 93.9 L238.6 87.1 L250.5 75.3 L251.8 66.5 L255.1 60.8 L272.4 64.7 L279.0 67.8 L298.4 98.7 L324.0 120.5 L334.9 128.6 L343.2 132.5 L354.7 144.2 L364.7 158.8 L386.6 200.0 L390.4 218.1 L391.9 245.7 L387.1 287.3 L381.2 308.1 L382.3 317.9 L390.4 332.9 L387.9 347.1 L389.5 358.9 L388.9 391.7 L393.5 401.3 L398.7 407.5 L426.2 427.0 L428.2 434.2 L441.8 458.9 L466.9 512.7 L473.8 536.9 L473.0 543.4 L470.0 546.1 L462.6 548.5 L456.5 543.8 L454.4 540.4 L455.1 536.2 L452.6 532.0 L446.6 527.1 L443.1 522.6 L444.1 530.0 L444.2 539.5 L436.5 540.3 L426.7 537.3 L414.5 540.0 L400.0 551.7 L393.0 552.1 L387.7 542.0 L385.0 535.2 L380.7 530.4 L334.7 505.8 L317.7 499.4 L299.8 480.8 L259.6 460.2 L234.0 440.1 L223.1 427.6 L197.0 416.6 L185.7 403.7 L180.1 401.1 L174.6 396.5 L180.4 383.9 L178.0 370.8 L175.0 359.7 L156.5 337.8 L147.5 322.5 L130.1 307.3 L123.2 298.6 L116.5 288.4 L120.7 284.8 L124.6 282.7 L121.0 275.3 L111.1 262.4 L106.5 247.7 L106.5 219.8 L92.3 180.6 L80.3 126.2 L82.4 107.2 L79.3 86.6 L71.3 66.7 L60.8 52.6 L56.9 40.8Z"/>
-						<path class="land" d="M73.9 155.5 L71.4 158.3 L64.1 156.7 L65.4 140.3 L69.6 138.2 L76.0 141.2 L78.9 144.0 L73.9 155.5Z"/>
-						<path class="land" d="M29.8 38.4 L36.9 49.1 L33.3 53.9 L31.6 55.3 L27.3 53.7 L23.3 57.8 L19.4 58.7 L15.5 51.2 L10.7 48.3 L9.6 43.2 L16.1 42.3 L19.9 44.0 L27.2 40.5 L29.8 38.4Z"/>
-
-						<path class="leader" d="M34 92H60L94 120"/>
-						<path class="leader" d="M34 128H64L95 135"/>
-						<path class="leader" d="M34 164H62L89 149"/>
-						<path class="leader" d="M34 200H64L94 172"/>
-
-						<a class="pin pin--hub" href="#br-ampang" data-pin-id="ampang" aria-label="Ampang"><circle class="pulse" cx="221" cy="370" r="10"/><circle class="dot" cx="221" cy="370" r="9"/><circle class="core" cx="221" cy="370" r="3.2"/></a>
-						<a class="pin pin--hub" href="#br-sungai-petani" data-pin-id="sungai-petani" aria-label="Sungai Petani"><circle class="dot" cx="94" cy="120" r="6"/><circle class="core" cx="94" cy="120" r="2.2"/></a>
-						<a class="pin pin--hub" href="#br-tasek-gelugor" data-pin-id="tasek-gelugor" aria-label="Tasek Gelugor"><circle class="dot" cx="95" cy="135" r="6"/><circle class="core" cx="95" cy="135" r="2.2"/></a>
-						<a class="pin pin--hub" href="#br-jalan-baru" data-pin-id="jalan-baru" aria-label="Jalan Baru"><circle class="dot" cx="89" cy="149" r="6"/><circle class="core" cx="89" cy="149" r="2.2"/></a>
-						<a class="pin" href="#br-parit-buntar" data-pin-id="parit-buntar" aria-label="Parit Buntar"><circle class="dot" cx="94" cy="172" r="6"/><circle class="core" cx="94" cy="172" r="2.2"/></a>
-						<a class="pin" href="#br-kuala-kangsar" data-pin-id="kuala-kangsar" aria-label="Kuala Kangsar"><circle class="dot" cx="139" cy="208" r="6"/><circle class="core" cx="139" cy="208" r="2.2"/></a>
-
-						<text class="lbl" x="28" y="96" text-anchor="end" data-pin-id="sungai-petani">Sungai Petani</text>
-						<text class="lbl" x="28" y="132" text-anchor="end" data-pin-id="tasek-gelugor">Tasek Gelugor</text>
-						<text class="lbl" x="28" y="168" text-anchor="end" data-pin-id="jalan-baru">Jalan Baru</text>
-						<text class="lbl" x="28" y="204" text-anchor="end" data-pin-id="parit-buntar">Parit Buntar</text>
-						<text class="lbl" x="152" y="213" data-pin-id="kuala-kangsar">Kuala Kangsar</text>
-						<text class="lbl lbl-main" x="238" y="368" data-pin-id="ampang">Ampang</text>
-						<text class="lbl lbl-sub" x="238" y="388" data-pin-id="ampang">Flagship and HQ</text>
-					</g>
-				</svg>
-				<figcaption><span><i class="lg lg--hub"></i>Minor surgery centre</span><span><i class="lg"></i>General practice</span></figcaption>
-			</figure>
-
-			<div class="net-list">
-				<?php
-				$walid_groups = walid_v2_region_labels();
-				foreach ( $walid_groups as $walid_g => $walid_label ) :
-					$walid_in = array_filter( walid_v2_branches(), static function ( $b ) use ( $walid_g ) { return $b['group'] === $walid_g; } );
-					if ( ! $walid_in ) {
-						continue;
-					}
-					?>
-					<h3 class="region"><?php echo esc_html( $walid_label ); ?></h3>
-					<?php foreach ( $walid_in as $b ) : ?>
-						<article class="br" id="br-<?php echo esc_attr( $b['slug'] ); ?>" data-pin="<?php echo esc_attr( $b['slug'] ); ?>">
-							<img src="<?php echo esc_url( $b['img'] ); ?>" alt="<?php echo esc_attr( $b['alt'] ); ?>" width="640" height="480" loading="lazy" />
-							<div class="br-body">
-								<h4><a href="<?php echo esc_url( $b['url'] ); ?>"><?php echo esc_html( $b['name'] ); ?></a><?php echo $b['hq'] ? ' <span class="badge badge--gold">HQ</span>' : ''; ?></h4>
-								<p class="badges"><?php echo walid_v2_branch_badges( $b ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
-								<p class="pin-line"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><?php echo esc_html( $b['area'] ); ?></p>
-								<p class="br-actions"><a class="wa-link" href="<?php echo $b['wa']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><?php esc_html_e( 'WhatsApp', 'walid' ); ?></a><a class="dir-link" href="<?php echo esc_url( $b['dir'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Directions', 'walid' ); ?></a></p>
-							</div>
-						</article>
-					<?php endforeach; ?>
+	<!-- 4. SERVICES -->
+	<?php
+	$tiles = array(
+		array(
+			'mod'   => 'minor',
+			'span'  => 4,
+			'art'   => 'skin',
+			'tag'   => __( 'Our specialty', 'walid' ),
+			'title' => __( 'Minor surgery', 'walid' ),
+			'text'  => __( 'Lipoma, cysts, moles, skin tags, warts and circumcision, assessed and treated in a day at our surgical centres in Ampang, Seberang Perai, Tasek Gelugor and Sungai Petani.', 'walid' ),
+			'chips' => array( __( 'Lipoma', 'walid' ), __( 'Cysts', 'walid' ), __( 'Moles & skin tags', 'walid' ), __( 'Warts', 'walid' ), __( 'Circumcision', 'walid' ) ),
+			'cta'   => __( 'Explore minor surgery', 'walid' ),
+			'url'   => $minor_url,
+			'icon'  => '<path d="M10 38 30 18M30 18l8-8M26 14l8 8M10 38l-2 4 4-2"/>',
+		),
+		array(
+			'mod'   => 'aesthetic',
+			'span'  => 2,
+			'art'   => 'aesthetics',
+			'title' => __( 'Aesthetics', 'walid' ),
+			'text'  => __( 'Refined, doctor-led aesthetic treatments.', 'walid' ),
+			'cta'   => __( 'Explore', 'walid' ),
+			'url'   => $archive( 'service' ),
+			'icon'  => '<path d="m24 6 3.5 10.5L38 20l-10.5 3.5L24 34l-3.5-10.5L10 20l10.5-3.5z"/><path d="m37 32 1.5 4.5L43 38l-4.5 1.5L37 44l-1.5-4.5L31 38l4.5-1.5z"/>',
+		),
+		array(
+			'mod'   => 'antenatal',
+			'span'  => 2,
+			'art'   => 'antenatal',
+			'title' => __( "Antenatal & women's health", 'walid' ),
+			'text'  => __( 'Pregnancy scans from 7 weeks, led by a dedicated specialist.', 'walid' ),
+			'cta'   => __( 'Explore', 'walid' ),
+			'url'   => $archive( 'service' ),
+			'icon'  => '<path d="M24 40C12 31 8 24 8 17a9 9 0 0 1 16-5.5A9 9 0 0 1 40 17c0 7-4 14-16 23z"/>',
+		),
+		array(
+			'mod'   => 'general',
+			'span'  => 2,
+			'art'   => 'injection',
+			'title' => __( 'General practice', 'walid' ),
+			'text'  => $branch_count
+				/* translators: %s: number of branches as a word, e.g. "six" */
+				? sprintf( __( 'Everyday care across our %s-branch network.', 'walid' ), walid_number_word( $branch_count ) )
+				: __( 'Everyday care across our network.', 'walid' ),
+			'cta'   => __( 'Explore', 'walid' ),
+			'url'   => $archive( 'service' ),
+			'icon'  => '<path d="M8 18h8l4-8 8 22 4-14h8"/>',
+		),
+		array(
+			'mod'   => 'intl',
+			'span'  => 2,
+			'art'   => 'others',
+			'title' => __( 'International patients', 'walid' ),
+			'text'  => sprintf( /* translators: %d: number of countries */ __( 'Patients travel from %d countries for day-care surgery with us.', 'walid' ), $intl_count ),
+			'cta'   => __( 'Plan a visit', 'walid' ),
+			'url'   => $page_url( 'international-patients' ),
+			'icon'  => '<circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c-7 8-7 24 0 32M24 8c7 8 7 24 0 32"/>',
+		),
+	);
+	?>
+	<section class="wh-section wh-services" id="services">
+		<div class="wh-container">
+			<header class="wh-center-head">
+				<p class="wh-eyebrow" data-reveal><?php esc_html_e( 'What we do', 'walid' ); ?></p>
+				<h2 class="wh-h-display" data-split><?php esc_html_e( 'Services we offer', 'walid' ); ?></h2>
+				<p class="wh-sub" data-reveal data-d="1"><?php esc_html_e( 'Minor surgery leads. Specialist pillars are growing alongside it.', 'walid' ); ?></p>
+			</header>
+			<div class="wh-tiles" data-reveal-group>
+				<?php foreach ( $tiles as $t ) : ?>
+					<a class="wh-tile wh-tile--<?php echo esc_attr( $t['mod'] ); ?> wh-span-<?php echo esc_attr( $t['span'] ); ?>" href="<?php echo esc_url( $t['url'] ); ?>">
+						<span class="wh-tile-art" style="background-image:url('<?php echo esc_url( $img . 'cards/' . $t['art'] . '.webp' ); ?>')"></span>
+						<span class="wh-tile-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><?php echo $t['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static theme markup. ?></svg></span>
+						<?php if ( ! empty( $t['tag'] ) ) : ?><span class="wh-tile-tag"><?php echo esc_html( $t['tag'] ); ?></span><?php endif; ?>
+						<h3><?php echo esc_html( $t['title'] ); ?></h3>
+						<p><?php echo esc_html( $t['text'] ); ?></p>
+						<?php if ( ! empty( $t['chips'] ) ) : ?>
+							<ul class="wh-tile-chips">
+								<?php foreach ( $t['chips'] as $chip ) : ?><li><?php echo esc_html( $chip ); ?></li><?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+						<span class="wh-tile-go"><?php echo esc_html( $t['cta'] ); ?> <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wh-i-arrow"/></svg></span>
+					</a>
 				<?php endforeach; ?>
 			</div>
 		</div>
-	</div>
-</section>
+	</section>
 
-<!-- ============================ INTERNATIONAL ============================ -->
-<section class="intl" id="international">
-	<div class="container intl-grid">
-		<div class="intl-copy" data-reveal>
-			<p class="kicker kicker--light"><i></i>International patients</p>
-			<h2>Trusted across the region and beyond</h2>
-			<p class="intl-lead">Patients from <?php echo esc_html( count( walid_international_countries() ) ); ?> countries have travelled to Malaysia for day-care surgery with Poliklinik Walid. Our team helps you plan the visit from start to finish.</p>
-			<ul class="ticks">
-				<li><b>Plan before you fly</b>Message us on WhatsApp with your questions. We confirm the right branch and what to prepare.</li>
-				<li><b>Treated in one visit</b>Day-care procedures fit a short trip. Most patients are home the same day.</li>
-				<li><b>Still reachable after</b>Aftercare advice before you leave, and a team you can still message once you are home.</li>
-			</ul>
-			<div class="intl-actions">
-				<a class="pill pill-wa" href="https://wa.me/60142521684?text=Hi%2C%20I%20am%20an%20international%20patient%20and%20would%20like%20to%20plan%20a%20visit." target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>Plan my visit on WhatsApp</span></a>
-				<a class="pill pill-ghost" href="<?php echo esc_url( $u['international'] ); ?>"><span>International patients guide</span></a>
-			</div>
-		</div>
-		<figure class="intl-visual" data-reveal>
-			<img src="<?php echo esc_url( walid_v2_img( 'intl.webp' ) ); ?>" alt="Waiting area at a Poliklinik Walid clinic, with flags of patients' home countries along the ceiling" width="1080" height="810" loading="lazy" />
-			<div class="intl-badge"><b><?php echo esc_html( count( walid_international_countries() ) ); ?></b><span>countries our patients travel from</span></div>
-			<blockquote class="intl-quote">
-				<p>&ldquo;I saw your clinic on tiktok and there were so many good feedbacks. So I came here to Malaysia to have ear keloid surgery.&rdquo;</p>
-				<footer><span class="av av--1" aria-hidden="true">EH</span><span><b>Ellen Marie H.</b> &middot; from the Philippines &middot; Google review</span></footer>
-			</blockquote>
-		</figure>
-	</div>
-	<div class="flags" data-strip aria-label="Countries our patients travel from">
-		<ul class="strip-track">
-			<?php foreach ( walid_international_countries() as $c ) : ?>
-				<?php $walid_iso = strtolower( $c['iso'] ); ?>
-				<li><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/img/flags/' . $walid_iso . '.png' ); ?>" alt="" width="80" height="53" loading="lazy" /><span><?php echo esc_html( $c['name'] ); ?></span></li>
-			<?php endforeach; ?>
-		</ul>
-	</div>
-</section>
-
-<?php $walid_promos = walid_v2_promotions(); ?>
-<?php if ( $walid_promos ) : ?>
-<section class="band band-white" id="promotions">
-	<div class="container" data-carousel data-autoplay="6500" aria-roledescription="carousel" aria-label="<?php esc_attr_e( 'Current promotions', 'walid' ); ?>">
-		<header class="sec-head" data-reveal>
-			<div>
-				<p class="kicker"><i></i><?php esc_html_e( 'Promotions', 'walid' ); ?></p>
-				<h2><?php esc_html_e( 'Current offers and free programmes', 'walid' ); ?></h2>
-			</div>
-			<div class="car-nav">
-				<button class="car-btn car-prev" type="button" aria-label="<?php esc_attr_e( 'Previous promotion', 'walid' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></button>
-				<button class="car-btn car-next" type="button" aria-label="<?php esc_attr_e( 'Next promotion', 'walid' ); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></button>
-			</div>
-		</header>
-		<div class="car-track" tabindex="0" aria-label="<?php esc_attr_e( 'Promotions, use arrow keys to scroll', 'walid' ); ?>">
-			<?php foreach ( $walid_promos as $walid_p ) : ?>
-				<?php
-				$walid_img  = (int) get_field( 'promo_poster', $walid_p->ID );
-				$walid_full = wp_get_attachment_image_url( $walid_img, 'full' );
-				$walid_line = 'minor_surgery' === get_field( 'promo_line', $walid_p->ID ) ? 'minor_surgery' : 'general';
-				$walid_msg  = (string) get_field( 'promo_message', $walid_p->ID );
-				$walid_msg  = $walid_msg ? $walid_msg : sprintf( /* translators: %s: promotion */ __( 'Hi, I would like to ask about %s.', 'walid' ), get_the_title( $walid_p ) );
-				?>
-				<article class="promo" aria-roledescription="slide">
-					<a class="promo-media" href="<?php echo esc_url( $walid_full ); ?>" target="_blank" rel="noopener"><?php echo wp_get_attachment_image( $walid_img, 'large', false, array( 'alt' => (string) get_field( 'promo_alt', $walid_p->ID ), 'loading' => 'lazy' ) ); ?></a>
-					<div class="promo-body">
-						<h3><?php echo esc_html( get_the_title( $walid_p ) ); ?></h3>
-						<?php if ( get_field( 'promo_subtitle', $walid_p->ID ) ) : ?><p><?php echo esc_html( get_field( 'promo_subtitle', $walid_p->ID ) ); ?></p><?php endif; ?>
-						<a class="wa-link" href="<?php echo walid_whatsapp_url( $walid_line, $walid_msg ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><?php esc_html_e( 'Ask on WhatsApp', 'walid' ); ?></a>
+	<!-- 5. SPECIALIST SPOTLIGHT (only when the lead specialist has a real photo; never a placeholder) -->
+	<?php
+	$spec_doctor = null;
+	$antenatal   = get_posts(
+		array(
+			'post_type'      => 'service',
+			'posts_per_page' => 1,
+			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				array(
+					'taxonomy' => 'pillar',
+					'field'    => 'name',
+					'terms'    => "Antenatal & Women's Health",
+				),
+			),
+		)
+	);
+	if ( $antenatal ) {
+		$lead_id = get_field( 'service_lead_doctor', $antenatal[0]->ID );
+		if ( $lead_id ) {
+			$spec_doctor = get_post( $lead_id );
+		}
+	}
+	$spec_photo = $spec_doctor ? get_field( 'doctor_photo', $spec_doctor->ID ) : 0;
+	if ( $spec_doctor && $spec_photo ) :
+		$spec_name = get_the_title( $spec_doctor );
+		$spec_role = (string) get_field( 'doctor_role', $spec_doctor->ID );
+		?>
+		<section class="wh-spec" id="specialist">
+			<div class="wh-container wh-spec-grid">
+				<div class="wh-spec-photo" data-wipe>
+					<?php echo wp_get_attachment_image( $spec_photo, 'large', false, array( 'alt' => esc_attr( $spec_name ) ) ); ?>
+				</div>
+				<div class="wh-spec-copy">
+					<p class="wh-eyebrow" data-reveal><?php esc_html_e( 'Specialist care', 'walid' ); ?></p>
+					<h2 class="wh-h-display" data-split><?php esc_html_e( 'Antenatal care, led by a dedicated specialist.', 'walid' ); ?></h2>
+					<p class="wh-spec-line" data-reveal data-d="1"><?php echo esc_html( $spec_role ? sprintf( /* translators: 1: doctor name, 2: role */ __( 'Led by %1$s, %2$s', 'walid' ), $spec_name, $spec_role ) : sprintf( /* translators: %s: doctor name */ __( 'Led by %s', 'walid' ), $spec_name ) ); ?></p>
+					<p data-reveal data-d="2"><?php esc_html_e( 'Pregnancy scans from 7 weeks onward, with mother-and-child health and family planning. Care delivered with the same standard across every visit.', 'walid' ); ?></p>
+					<div class="wh-btn-row" data-reveal data-d="3">
+						<a class="wh-btn wh-btn-wa" href="<?php echo $wa_general; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>" target="_blank" rel="noopener"><svg class="wh-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wh-i-wa"/></svg><span><?php esc_html_e( 'WhatsApp about antenatal', 'walid' ); ?></span></a>
 					</div>
-				</article>
-			<?php endforeach; ?>
-		</div>
-		<div class="car-dots" role="group" aria-label="<?php esc_attr_e( 'Choose promotion', 'walid' ); ?>"></div>
-	</div>
-</section>
-<?php endif; ?>
-
-<!-- ============================ COMMUNITY ============================ -->
-<section class="band band-cool community" aria-labelledby="communityTitle">
-	<div class="container">
-		<div class="bento" data-group>
-			<div class="bento-story">
-				<p class="kicker"><i></i>In the community</p>
-				<h2 id="communityTitle">Free health screening at Taman Nirwana</h2>
-				<p>In February 2025 our team ran a free screening booth at Kompleks Muhibah, Taman Nirwana, with blood pressure checks, one-to-one health advice and free health products for visitors.</p>
+				</div>
 			</div>
-			<figure class="bento-big"><img src="<?php echo esc_url( walid_v2_img( 'ev-1.webp' ) ); ?>" alt="The Poliklinik Walid health screening booth" width="640" height="640" loading="lazy" /><figcaption>Our screening booth</figcaption></figure>
-			<figure><img src="<?php echo esc_url( walid_v2_img( 'ev-3.webp' ) ); ?>" alt="A staff member checking a visitor's blood pressure" width="640" height="640" loading="lazy" /><figcaption>Blood pressure checks</figcaption></figure>
-			<figure><img src="<?php echo esc_url( walid_v2_img( 'ev-2.webp' ) ); ?>" alt="Visitors seated at the booth talking with our team" width="640" height="640" loading="lazy" /><figcaption>One-to-one health advice</figcaption></figure>
-			<figure><img src="<?php echo esc_url( walid_v2_img( 'ev-4.webp' ) ); ?>" alt="A table of free health products at the booth" width="640" height="640" loading="lazy" /><figcaption>Free health products</figcaption></figure>
-			<figure><img src="<?php echo esc_url( walid_v2_img( 'ev-5.webp' ) ); ?>" alt="Visitors waiting for their screening" width="640" height="640" loading="lazy" /><figcaption>Visitors waiting for a check</figcaption></figure>
+		</section>
+	<?php endif; ?>
+
+	<!-- 6. CTA BANNER -->
+	<section class="wh-banner">
+		<div class="wh-container wh-banner-grid">
+			<?php
+			// Doctors in the "Talk to us" card: cut-out portraits in assets/img/team/ (see bin/make-doctor-cutouts.sh).
+			// Without both files the card keeps the consultation photo.
+			$team_dir   = get_stylesheet_directory() . '/assets/img/team/';
+			$team_uri   = get_stylesheet_directory_uri() . '/assets/img/team/';
+			$team       = array();
+			$team_specs = array(
+				'dr-walid' => array( __( 'Dr Walid Utagha', 'walid' ), __( 'Minor surgery', 'walid' ) ),
+				'dr-anis'  => array( __( 'Dr Anis', 'walid' ), __( 'Antenatal & women\'s health', 'walid' ) ),
+			);
+			foreach ( $team_specs as $slug => $label ) {
+				if ( ! file_exists( $team_dir . $slug . '.webp' ) ) {
+					continue;
+				}
+				$post       = get_posts(
+					array(
+						'post_type'      => 'doctor',
+						'name'           => $slug,
+						'posts_per_page' => 1,
+					)
+				);
+				$team[ $slug ] = array(
+					'img'  => $team_uri . $slug . '.webp',
+					'name' => $post ? get_the_title( $post[0] ) : $label[0],
+					'role' => $label[1],
+					'url'  => $post ? get_permalink( $post[0] ) : '',
+				);
+			}
+			$has_team     = isset( $team['dr-walid'], $team['dr-anis'] );
+			$banner_photo = walid_photo( 'consult' );
+			?>
+			<?php if ( $has_team ) : ?>
+				<div class="wh-banner-visual wh-banner-visual--team" data-wipe>
+					<span class="wh-team-ring" aria-hidden="true"></span>
+					<div class="wh-team-stage">
+						<?php foreach ( array( 'dr-walid', 'dr-anis' ) as $slug ) : ?>
+							<?php $d = $team[ $slug ]; ?>
+							<figure class="wh-doc wh-doc--<?php echo esc_attr( $slug ); ?>">
+								<img src="<?php echo esc_url( $d['img'] ); ?>" alt="<?php echo esc_attr( $d['name'] ); ?>" width="720" height="900" loading="lazy" decoding="async" />
+								<figcaption>
+									<?php if ( $d['url'] ) : ?><a href="<?php echo esc_url( $d['url'] ); ?>"><b><?php echo esc_html( $d['name'] ); ?></b></a><?php else : ?><b><?php echo esc_html( $d['name'] ); ?></b><?php endif; ?>
+									<span><?php echo esc_html( $d['role'] ); ?></span>
+								</figcaption>
+							</figure>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			<?php else : ?>
+				<div class="wh-banner-visual<?php echo $banner_photo ? ' wh-banner-visual--photo' : ''; ?>" data-wipe>
+					<span class="wh-banner-art" role="img" aria-label="<?php esc_attr_e( 'A doctor checking a patient\'s wrist during a consultation (illustrative image)', 'walid' ); ?>" style="background-image:url('<?php echo esc_url( $banner_photo ? $banner_photo : $img . 'cards/aesthetics.webp' ); ?>')" data-parallax="0.06"></span>
+					<div class="wh-banner-numbers">
+						<svg class="wh-ico wh-big" viewBox="0 0 24 24" aria-hidden="true"><use href="#wh-i-wa"/></svg>
+						<p><small><?php esc_html_e( 'General enquiries', 'walid' ); ?></small><b><?php echo esc_html( $phone_fmt( WALID_WA_GENERAL ) ); ?></b></p>
+						<p><small><?php esc_html_e( 'Minor surgery team', 'walid' ); ?></small><b><?php echo esc_html( $phone_fmt( WALID_WA_MINOR_SURGERY ) ); ?></b></p>
+					</div>
+				</div>
+			<?php endif; ?>
+			<div class="wh-banner-copy">
+				<p class="wh-eyebrow" data-reveal><?php esc_html_e( 'Talk to us', 'walid' ); ?></p>
+				<h2 class="wh-h-display" data-split><?php esc_html_e( 'Not sure what you need?', 'walid' ); ?></h2>
+				<p data-reveal data-d="1"><?php esc_html_e( 'Message the clinic team on WhatsApp. We will help you choose a branch, a doctor and a time.', 'walid' ); ?></p>
+				<div class="wh-btn-row" data-reveal data-d="2">
+					<a class="wh-btn wh-btn-wa" data-magnet href="<?php echo $wa_surgery; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>" target="_blank" rel="noopener">
+						<svg class="wh-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wh-i-wa"/></svg><span><?php esc_html_e( 'WhatsApp the minor surgery team', 'walid' ); ?></span>
+					</a>
+				</div>
+				<?php if ( $has_team ) : ?>
+					<ul class="wh-banner-lines" data-reveal data-d="3">
+						<li><a href="<?php echo $wa_general; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>" target="_blank" rel="noopener"><small><?php esc_html_e( 'General enquiries', 'walid' ); ?></small><b><?php echo esc_html( $phone_fmt( WALID_WA_GENERAL ) ); ?></b></a></li>
+						<li><a href="<?php echo $wa_surgery; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>" target="_blank" rel="noopener"><small><?php esc_html_e( 'Minor surgery team', 'walid' ); ?></small><b><?php echo esc_html( $phone_fmt( WALID_WA_MINOR_SURGERY ) ); ?></b></a></li>
+					</ul>
+				<?php endif; ?>
+			</div>
 		</div>
-	</div>
-</section>
+	</section>
+
+	<!-- 7. PROOF: rating + permitted reviews -->
+	<?php
+	$review_cards = array();
+	foreach ( walid_permitted_reviews( 12 ) as $r ) {
+		$quote = (string) get_field( 'review_quote', $r->ID );
+		if ( '' === $quote ) {
+			continue;
+		}
+		$source         = get_field( 'review_source', $r->ID ) ? get_field( 'review_source', $r->ID ) : __( 'Google review', 'walid' );
+		$author         = (string) get_field( 'review_author', $r->ID );
+		$review_cards[] = array(
+			'q'      => $quote,
+			'w'      => trim( $author . ( $author ? ' · ' : '' ) . $source ),
+			'sample' => false,
+		);
+	}
+	// Sample quotes only while developing (WP_DEBUG). Production shows real, permitted reviews or none.
+	if ( ! $review_cards && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+		foreach ( array(
+			'Amazing service with friendly doctors and staff. Highly professional and recommended.',
+			'The doctor is so nice and gives good advice. I feel comfortable and safe.',
+			'Clean clinic, friendly nurses, caring doctor. Will come again.',
+			'Quick day-care procedure and clear explanation. Home the same afternoon.',
+			'Booked over WhatsApp and seen fast. Calm and reassuring throughout.',
+		) as $sample_quote ) {
+			$review_cards[] = array(
+				'q'      => $sample_quote,
+				'w'      => __( 'Google review', 'walid' ),
+				'sample' => true,
+			);
+		}
+	}
+	?>
+	<section class="wh-section wh-proof">
+		<div class="wh-container">
+			<header class="wh-center-head">
+				<p class="wh-eyebrow" data-reveal><?php esc_html_e( 'What patients say', 'walid' ); ?></p>
+				<div class="wh-rating" data-reveal data-d="1">
+					<b class="wh-rating-num"><i data-count="<?php echo esc_attr( $rt_n ); ?>" data-decimals="<?php echo esc_attr( $rt_d ); ?>"><?php echo esc_html( $stats['rating'] ); ?></i></b>
+					<div>
+						<div class="wh-stars" role="img" aria-label="<?php esc_attr_e( '5 out of 5 stars', 'walid' ); ?>">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+						<span><?php echo esc_html( sprintf( /* translators: %s: review count */ __( 'from %s Google reviews', 'walid' ), $stats['reviews'] ) ); ?></span>
+					</div>
+				</div>
+			</header>
+		</div>
+		<?php if ( $review_cards ) : ?>
+			<div class="wh-marquee" aria-label="<?php esc_attr_e( 'Patient reviews', 'walid' ); ?>">
+				<div class="wh-marquee-track" id="whMarquee">
+					<?php foreach ( $review_cards as $rc ) : ?>
+						<figure class="wh-rev">
+							<?php if ( $rc['sample'] ) : ?><span class="wh-rev-tag"><?php esc_html_e( 'Sample', 'walid' ); ?></span><?php endif; ?>
+							<div class="wh-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+							<blockquote><?php echo esc_html( $rc['q'] ); ?></blockquote>
+							<figcaption><?php echo esc_html( $rc['w'] ); ?></figcaption>
+						</figure>
+					<?php endforeach; ?>
+				</div>
+			</div>
+		<?php endif; ?>
+	</section>
+
+	<!-- 8. BRANCH NETWORK + MAP -->
+	<?php
+	$central  = walid_branches_in_region( 'Central (Klang Valley)' );
+	$north    = walid_branches_in_region( 'North (Penang / Kedah)' );
+	$pin_map  = array(
+		'ampang'     => array( 'ampang', __( 'Flagship surgical hub (HQ)', 'walid' ) ),
+		'jalan baru' => array( 'jalanbaru', __( 'Seberang Perai, Penang', 'walid' ) ),
+		'tasek'      => array( 'tasek', __( 'Penang', 'walid' ) ),
+		'petani'     => array( 'sp', __( 'Kedah', 'walid' ) ),
+	);
+	$branch_row = static function ( $title, $url ) use ( $pin_map ) {
+		$name = trim( preg_replace( '/^Poliklinik Walid\s+/i', '', $title ) );
+		$pin  = '';
+		$note = '';
+		foreach ( $pin_map as $needle => $info ) {
+			if ( false !== stripos( $title, $needle ) ) {
+				list( $pin, $note ) = $info;
+				break;
+			}
+		}
+		?>
+		<li<?php echo $pin ? ' data-pin="' . esc_attr( $pin ) . '"' : ''; ?>>
+			<a href="<?php echo esc_url( $url ); ?>"><b><?php echo esc_html( $name ); ?></b></a>
+			<?php if ( $note ) : ?><small><?php echo esc_html( $note ); ?></small><?php endif; ?>
+		</li>
+		<?php
+	};
+	$central_fallback = array( __( 'Ampang', 'walid' ) );
+	$north_fallback   = array( __( 'Jalan Baru', 'walid' ), __( 'Tasek Gelugor', 'walid' ), __( 'Sungai Petani', 'walid' ) );
+	?>
+	<section class="wh-section wh-branches" id="branches">
+		<div class="wh-container wh-branches-grid">
+			<div class="wh-branches-copy">
+				<p class="wh-eyebrow" data-reveal><?php esc_html_e( 'Our network', 'walid' ); ?></p>
+				<h2 class="wh-h-display" data-split><?php esc_html_e( 'Surgical centres Central and North, general practice everywhere.', 'walid' ); ?></h2>
+				<p class="wh-muted" data-reveal data-d="1"><?php esc_html_e( 'Minor surgery is performed at our surgical centres. General practice is available across the full branch network.', 'walid' ); ?></p>
+
+				<div class="wh-hub" data-reveal data-d="1">
+					<h3><span class="wh-pin-tag"><?php esc_html_e( 'Central', 'walid' ); ?></span> <?php esc_html_e( 'Klang Valley', 'walid' ); ?></h3>
+					<ul>
+						<?php
+						if ( $central ) {
+							foreach ( $central as $b ) {
+								$branch_row( get_the_title( $b ), get_permalink( $b ) );
+							}
+						} else {
+							foreach ( $central_fallback as $n ) {
+								$branch_row( $n, $archive( 'branch' ) );
+							}
+						}
+						?>
+					</ul>
+				</div>
+				<div class="wh-hub" data-reveal data-d="2">
+					<h3><span class="wh-pin-tag"><?php esc_html_e( 'North', 'walid' ); ?></span> <?php esc_html_e( 'Penang & Kedah', 'walid' ); ?></h3>
+					<ul>
+						<?php
+						if ( $north ) {
+							foreach ( $north as $b ) {
+								$branch_row( get_the_title( $b ), get_permalink( $b ) );
+							}
+						} else {
+							foreach ( $north_fallback as $n ) {
+								$branch_row( $n, $archive( 'branch' ) );
+							}
+						}
+						?>
+					</ul>
+				</div>
+				<p class="wh-more" data-reveal data-d="3"><?php esc_html_e( 'Plus six more general practice clinics across the network.', 'walid' ); ?></p>
+				<div class="wh-btn-row" data-reveal data-d="3">
+					<a class="wh-btn wh-btn-navy" href="<?php echo esc_url( $archive( 'branch' ) ); ?>"><span><?php esc_html_e( 'View all branches', 'walid' ); ?></span></a>
+				</div>
+			</div>
+			<?php get_template_part( 'template-parts/home-map' ); ?>
+		</div>
+	</section>
+
+	<!-- 9. INTERNATIONAL PATIENTS -->
+	<?php
+	$intl_url    = $page_url( 'international-patients' );
+	$wa_intl     = walid_whatsapp_url( 'general', __( 'Hi, I am an international patient and would like to plan a visit.', 'walid' ) );
+	$intl_photo  = walid_photo( 'surgeon-dark' );
+	$intl_points = array(
+		array(
+			'h' => __( 'Plan before you fly', 'walid' ),
+			'p' => __( 'Message us on WhatsApp with your questions. We confirm the right branch and what to prepare.', 'walid' ),
+		),
+		array(
+			'h' => __( 'Treated in one visit', 'walid' ),
+			'p' => __( 'Day-care procedures fit a short trip. Most patients are home the same day.', 'walid' ),
+		),
+		array(
+			'h' => __( 'Still reachable after', 'walid' ),
+			'p' => __( 'Aftercare advice before you leave, and a team you can still message once you are home.', 'walid' ),
+		),
+	);
+	?>
+	<section class="wh-section wh-intl" id="international">
+		<div class="wh-container wh-intl-grid">
+			<div class="wh-intl-copy">
+				<p class="wh-eyebrow" data-reveal><?php esc_html_e( 'International patients', 'walid' ); ?></p>
+				<h2 class="wh-h-display" data-split><?php esc_html_e( 'Trusted across the region and beyond.', 'walid' ); ?></h2>
+				<p class="wh-intl-lead" data-reveal data-d="1"><?php echo esc_html( sprintf( /* translators: %d: number of countries */ __( 'Patients from %d countries have travelled to Malaysia for day-care surgery with Poliklinik Walid. Our team helps you plan the visit from start to finish.', 'walid' ), $intl_count ) ); ?></p>
+				<ul class="wh-intl-points" data-reveal-group>
+					<?php foreach ( $intl_points as $pt ) : ?>
+						<li>
+							<span class="wh-intl-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+							<span><b><?php echo esc_html( $pt['h'] ); ?></b><?php echo esc_html( $pt['p'] ); ?></span>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+				<div class="wh-btn-row" data-reveal data-d="2">
+					<a class="wh-btn wh-btn-wa" data-magnet href="<?php echo $wa_intl; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>" target="_blank" rel="noopener"><svg class="wh-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wh-i-wa"/></svg><span><?php esc_html_e( 'Plan my visit on WhatsApp', 'walid' ); ?></span></a>
+					<a class="wh-btn wh-btn-outline" href="<?php echo esc_url( $intl_url ); ?>"><span><?php esc_html_e( 'International patients guide', 'walid' ); ?></span></a>
+				</div>
+			</div>
+			<?php if ( $intl_photo ) : ?>
+				<div class="wh-intl-figure">
+				<div class="wh-intl-visual" data-wipe>
+					<img src="<?php echo esc_url( $intl_photo ); ?>" alt="<?php esc_attr_e( 'A surgeon passing an instrument during a procedure (illustrative image)', 'walid' ); ?>" width="960" height="1200" loading="lazy" decoding="async" />
+					<div class="wh-intl-badge">
+						<b><?php echo esc_html( $intl_count ); ?></b>
+						<span><?php esc_html_e( 'countries our patients travel from', 'walid' ); ?></span>
+					</div>
+				</div>
+				</div>
+			<?php endif; ?>
+		</div>
+		<div class="wh-flags" aria-label="<?php esc_attr_e( 'Countries our patients travel from', 'walid' ); ?>">
+			<ul class="wh-flags-track">
+				<?php foreach ( $intl_countries as $c ) : ?>
+					<li><?php echo walid_flag_img( $c['iso'], 'wh-flag' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?><span><?php echo esc_html( $c['name'] ); ?></span></li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+	</section>
+
+	<!-- 10. FINAL CTA -->
+	<section class="wh-final" id="contact">
+		<div class="wh-container">
+			<p class="wh-eyebrow" data-reveal><?php esc_html_e( 'Contact', 'walid' ); ?></p>
+			<h2 class="wh-h-display" data-split><?php esc_html_e( 'Ready when you are.', 'walid' ); ?></h2>
+			<p class="wh-sub" data-reveal data-d="1"><?php esc_html_e( 'Message us on WhatsApp and the clinic team will help you choose a branch and a time.', 'walid' ); ?></p>
+			<div class="wh-btn-row wh-center" data-reveal data-d="2">
+				<a class="wh-btn wh-btn-wa wh-btn-lg" data-magnet href="<?php echo $wa_general; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?>" target="_blank" rel="noopener">
+					<svg class="wh-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#wh-i-wa"/></svg><span><?php esc_html_e( 'WhatsApp us', 'walid' ); ?></span>
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<!-- Shared icons -->
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+		<symbol id="wh-i-wa" viewBox="0 0 24 24"><path d="M20.5 3.5A11 11 0 0 0 3.3 16.9L2 22l5.2-1.4A11 11 0 1 0 20.5 3.5zM12 20.1a9 9 0 0 1-4.6-1.3l-.3-.2-3 .8.8-2.9-.2-.3A9 9 0 1 1 12 20.1zm4.9-6.7c-.3-.1-1.6-.8-1.9-.9-.3-.1-.4-.1-.6.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.8-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5.3-.4c.1-.2.1-.3 0-.5l-.9-2.1c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 2.6 1.1 2.6.7 3.1.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3z"/></symbol>
+		<symbol id="wh-i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+	</svg>
+
+</main>
 
 <?php
-walid_v2_close( array( 'cta_title' => __( 'Questions before you visit? Message us.', 'walid' ), 'cta_text' => __( 'Tell us what you need. Our team replies with the right branch, doctor and time for you.', 'walid' ) ) );
+get_footer();
