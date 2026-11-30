@@ -29,7 +29,7 @@ pillars in **aesthetics** and **antenatal/women's health**, plus general practic
 | 7. Real content (branches, services, doctors, reviews) | ⬜ Owner (`docs/CONTENT-CHECKLIST.md`) |
 | 8. Launch checks (licences, credentials, Google key) | ⬜ Owner (`HANDOFF.md` section 11) |
 
-**Last updated:** 2026-11-16 · Live on `poliklinikdrwalid.com` runs walid-child **0.4.6** on Astra, deployed as a
+**Last updated:** 2026-11-30 · Live on `poliklinikdrwalid.com` runs walid-child **0.5.0** (v1; v2 was deployed and rolled back on 30 Nov, saved on branch `v2`; see `HANDOFF.md`). Older note: it ran **0.4.6** on Astra, deployed as a
 theme zip through wp-admin (no SFTP). Live content is still empty; adding it in wp-admin needs no code change.
 
 ### View

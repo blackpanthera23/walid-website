@@ -1,5 +1,7 @@
 # Deploy batch: theme 0.5.0 (walid-child)
 
+**Status: LIVE since 30 Nov 2026** (installed as the rollback from v2, using `dist/walid-child-0.5.0.zip`; plugin `walid-cpts` is 0.3.0 on live).
+
 Live runs theme **0.4.7**. This batch takes it to **0.5.0** and includes the unreleased 0.4.8
 (doctor cut-outs on the homepage "Talk to us" card) and 0.4.9 (real clinic interiors) work.
 Deploy the same way as before: a theme zip made with `git archive` from the release commit,

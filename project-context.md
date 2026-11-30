@@ -59,7 +59,7 @@ to a single WhatsApp tap.
 | 5. Child theme + CPTs | ✅ | theme + navy palette; `walid-cpts` + ACF fields (acf-json/) |
 | 6. Templates | ✅ | `front-page.php` + Branch/Service/Doctor singles; WA + footer |
 | 7. Port theme Kadence→Astra | ✅ | 31 Oct 2026: matches the host; zero Kadence APIs used |
-| 8. Deployed LIVE | ✅ | poliklinikdrwalid.com (IONOS); walid-child + walid-cpts active, ACF synced |
+| 8. Deployed LIVE | ✅ | poliklinikdrwalid.com (IONOS); walid-child **0.5.0 (v1)** + walid-cpts 0.3.0 active. v2 was deployed and rolled back on 30 Nov 2026; saved on git branch `v2`. See `/Users/akmal/walid-website/HANDOFF.md` "READ FIRST". |
 | 9. Live config | 🔄 | run `bin/finish-setup.php` (pages/menu/permalinks) |
 | 10. Real content + launch | ⬜ | owner: `docs/CONTENT-CHECKLIST.md` + logo + Google key |
 

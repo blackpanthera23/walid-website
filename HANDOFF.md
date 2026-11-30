@@ -1,6 +1,42 @@
 # Poliklinik Walid website: full handoff
 
-**Last updated:** 17 Nov 2026 · **Live:** https://poliklinikdrwalid.com runs theme **walid-child 0.4.7** (commit `f3e4fce`)
+> ## READ FIRST: what happened on 28 to 30 Nov 2026 (state as of 30 Nov 2026)
+> **Live site = v1, theme `walid-child` 0.5.0, plugin `walid-cpts` 0.3.0.** A v2 redesign was built, deployed and then
+> **rolled back the same day at Akmal's request (reason not stated).** Do NOT redeploy v2 unless Akmal asks.
+>
+> **Timeline**
+> | Date | What | Where it is saved |
+> |---|---|---|
+> | 28 to 29 Nov | v2 prototype (`/prototype-v5/`: homepage, International, About, Contact) built and approved by Akmal | `/Users/akmal/walid-website/prototype-v5/` (on `main`) |
+> | 29 Nov | Theme 0.5.0 (v1 fixes): video strip at the top of /services, doctor photo cards, branch count 6 (published branches), Google review attribution, initials avatars, /doctors header plate, 0.4.8 and 0.4.9 work. Spec `.kiro/specs/v2-about-contact-and-fixes/` | tag `v1-final`; zip `/Users/akmal/walid-website/dist/walid-child-0.5.0.zip` |
+> | 29 Nov | Company profile (33 pages) read with macOS Vision OCR into a fact sheet; Higgsfield spent 12 credits (234 left) on 6 abstract plates | `/Users/akmal/walid-website/docs/15-company-profile-facts.md`, `/Users/akmal/walid-website/docs/CREDIT-LEDGER.csv` |
+> | 29 to 30 Nov | v2 ported into WordPress as theme 1.0.0 + plugin 0.3.0 (spec `.kiro/specs/v2-wordpress-port/`), tested on a clean install, **deployed live 30 Nov** through wp-admin | branch `v2`, tag `v2-live-2026-11-30`, zip `/Users/akmal/walid-website/dist/walid-child-1.0.0.zip` |
+> | 30 Nov | **Akmal: "revert to v1, save v2 in GitHub".** Live theme replaced with 0.5.0 (Replace installed, same folder, so menus and pages unchanged). `main` theme files reverted by commit `1171440`; prototype, docs and specs stay on `main` | this file, `.kiro/steering/project-context.md` |
+>
+> **Live state now (verified 30 Nov):** 9 pages return 200, no PHP messages, no v2 assets loaded. The inactive theme
+> "Walid Child v1 (archive)" is still installed (can be deleted). The plugin stays at 0.3.0; its Promotion post type is
+> unused by v1 and 5 imported promotions sit hidden in the database. Local content backup taken before the v2 deploy:
+> `/Users/akmal/walid-gen-originals/deploy/live-content-before-1.0.0.xml` (186 items). **An IONOS panel backup was never
+> confirmed by Akmal: ask for one.**
+>
+> **Bring v2 back (only if Akmal asks):** `git checkout v2`; `git archive --format=zip --prefix=walid-child/ -o dist/walid-child-1.0.0.zip HEAD:wp-content/themes/walid-child`;
+> upload with Replace installed; Settings > Permalinks > Save; Tools > Walid content > Import. Full steps:
+> `/Users/akmal/walid-website/docs/DEPLOY-BATCH-1.0.0-V2.md`.
+>
+> **Rules for any agent:** stage only your own files by path (never `git add -A`); `.kiro/settings/mcp.json` and
+> `wp-content/themes/walid-child/assets/proc/` stay untracked; every paid generation needs Akmal's explicit "ok go"
+> with a credit cap; no AI people or clinic scenes; copy rules above; the agent has no IONOS login: deploys are done
+> in a Chrome window Akmal logs in to (`/Users/akmal/walid-website/bin/wp-admin-deploy.mjs`, steps `preflight`,
+> `archive`, `plugin`, `theme`, `theme-v1`, `permalinks`, `import`; delete the Chrome profile folder afterwards).
+> Browser checks: `/Users/akmal/walid-website/bin/browser-matrix.mjs` (Playwright path inside is specific to this Mac).
+>
+> **Open items:** Docker Desktop stopped responding on 30 Nov (restart it before using http://localhost:8080); the
+> clean-install test of the v1 zip did not run; `dist/` zips are not in git (copy to the client Google Drive); owner
+> confirmations: Simpang Ampat (company profile says 7 branches, site says 6), leadership names (profile names CEO
+> Dr Mohd Fareez Hairi and "Dr Ruwaida Anis"), "18 doctors" and "20+ panels", event-photo consent, promotion end dates.
+
+
+**Older status (17 Nov 2026, superseded by the block above):** **Live:** https://poliklinikdrwalid.com runs theme **walid-child 0.4.7** (commit `f3e4fce`)
 on **Astra 4.14.3**, deployed 16 Nov 2026 and verified, with content imported. **Repo `main` is at 0.4.8** (doctor portraits in the homepage "Talk to us" card), built as `dist/walid-child-0.4.8.zip` but **not yet uploaded to live**. **Repo:** `github.com/blackpanthera23/walid-website`, branch `main`.
 
 This is the single entry point for anyone (person or agent) taking over the site. It replaces `HANDOFF-OMP.md`
@@ -27,7 +63,7 @@ Non-negotiables (full list in `.kiro/steering/project-context.md` and `docs/00-p
 | Imagery | No AI-generated people, doctors, patients or clinic scenes. No graphic surgery. Abstract brand art is fine. Doctor photos must be real. |
 | Proof | Stats are owner-confirmed: TikTok 561K, Facebook 119K, Instagram 30.8K, Google 4.9 from 1,098 reviews. Named review quotes need the patient's permission. |
 
-## 2. Current state (16 Nov 2026)
+## 2. State on 16 Nov 2026 (OLD: live is now theme 0.5.0, see the READ FIRST block)
 
 | Area | State |
 |---|---|

@@ -4,6 +4,8 @@
 > and to-do list. This file describes an older stage and is kept for history.
 
 
+> **UPDATE 30 Nov 2026: live runs theme 0.5.0 (v1) and plugin 0.3.0. v2 was deployed and rolled back the same day; it is saved on git branch `v2`. Read `/Users/akmal/walid-website/HANDOFF.md` ("READ FIRST") before anything below, which describes older states.**
+>
 > **Status: BUILT + DEPLOYED LIVE** on `poliklinikdrwalid.com` (IONOS Managed WP, parent theme
 > **Astra** 4.14.2). Theme `walid-child` + plugin `walid-cpts` active; ACF + 5 field groups synced.
 > Remaining work is **live config + real content** (below). Read `project-context.md` +

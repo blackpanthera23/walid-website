@@ -41,6 +41,8 @@ across a 6-branch network. Replaces the placeholder at `poliklinikdrwalid.com`.
 TikTok 561K · Facebook 119K · Instagram 30.8K · Google 4.9 from 1,098 reviews.
 
 ## Where we are (update this as work progresses)
+> **CURRENT LIVE STATE (30 Nov 2026): v1, theme walid-child 0.5.0. v2 was deployed and rolled back the same day at Akmal's request; it is saved on git branch `v2` / tag `v2-live-2026-11-30`. Do not redeploy v2 unless Akmal asks. Full story: `/Users/akmal/walid-website/HANDOFF.md` ("READ FIRST") and the last bullet of this list.**
+
 - ✅ Strategy docs `docs/00`–`docs/12` + homepage wireframe (approved).
 - ✅ Prototypes: `/prototype` (Concept A) + `/prototype-v2` (Concept B, calm/airy).
 - ✅ WordPress build COMPLETE + verified locally via Docker (`docs/DEV.md`). `walid-child` theme +
@@ -158,7 +160,7 @@ TikTok 561K · Facebook 119K · Instagram 30.8K · Google 4.9 from 1,098 reviews
 - ✅ V1 ARCHIVED (29 Nov): git tag `v1-final` (theme 0.5.0, pushed to GitHub), `dist/walid-child-0.5.0.zip`, and
   `dist/walid-child-v1-archive.zip` (folder walid-child-v1, "Walid Child v1 (archive)") to install INACTIVE on live
   for one-click rollback. dist/ is gitignored: copy the zips to the client Google Drive.
-- ✅ V2 PORTED TO WORDPRESS = theme **1.0.0** + walid-cpts **0.3.0** (spec `.kiro/specs/v2-wordpress-port/`, local,
+- ⏪ (ROLLED BACK 30 Nov, see the last bullet; v2 lives on git branch `v2`) V2 PORTED TO WORDPRESS = theme **1.0.0** + walid-cpts **0.3.0** (spec `.kiro/specs/v2-wordpress-port/`, local,
   deploy steps `docs/DEPLOY-BATCH-1.0.0-V2.md`). `inc/v2.php`: homepage + International + About + Contact are full v2
   documents (`walid_v2_open()/close()`, assets/v2/v2.css + v2.js only; Astra, v1 CSS and theme.json global styles
   dequeued). Every other page keeps the v1 layout but gets the v2 header/footer/fab via astra_header/astra_footer,
@@ -168,7 +170,7 @@ TikTok 561K · Facebook 119K · Instagram 30.8K · Google 4.9 from 1,098 reviews
   message, end date; hides after end date); importer adds the 5 current posters. Doctor/panel counts removed.
   Astra scroll-to-top disabled (it clashed with the fab and threw a JS error once its markup was emptied).
   Step 2 (later): restyle services/branches/doctors/procedures in v2; wrap v2 template copy for translation.
-- ✅ V2 LIVE (30 Nov 2026), deployed by Kiro through wp-admin in a Chrome window Akmal logged in to (CDP-driven
+- ⏪ (WAS LIVE 30 Nov 2026 for one day, then rolled back) V2 deployed by Kiro through wp-admin in a Chrome window Akmal logged in to (CDP-driven
   Playwright, no passwords handled). Order: Tools > Export content backup (~/walid-gen-originals/deploy/
   live-content-before-1.0.0.xml, 186 items) -> v1 archive theme installed INACTIVE -> walid-cpts 0.3.0 -> walid-child
   1.0.0 (Replace installed) -> Permalinks saved -> Tools > Walid content import (5 promotions). Live checks: 9 pages
