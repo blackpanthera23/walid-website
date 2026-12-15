@@ -72,6 +72,8 @@ if (step === 'preflight') {
   await uploadZip('theme', 'walid-child-1.0.0.zip', true);
 } else if (step === 'theme-v1') {
   await uploadZip('theme', 'walid-child-0.5.0.zip', true);
+} else if (step === 'theme-052') {
+  await uploadZip('theme', 'walid-child-0.5.2.zip', true);
 } else if (step === 'permalinks') {
   await admin('options-permalink.php');
   await Promise.all([page.waitForLoadState('domcontentloaded'), page.locator('#submit').click()]);
