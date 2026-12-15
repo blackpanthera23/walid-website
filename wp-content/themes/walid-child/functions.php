@@ -66,6 +66,12 @@ require_once get_stylesheet_directory() . '/inc/content-import.php';
 // Editor block patterns (reusable branded sections for staff).
 require_once get_stylesheet_directory() . '/inc/patterns.php';
 
+// Drop unused plugin assets (LatePoint, Spectra, Astra Google Fonts) from the front end.
+require_once get_stylesheet_directory() . '/inc/performance.php';
+
+// Baseline HTTP security headers for public pages.
+require_once get_stylesheet_directory() . '/inc/security.php';
+
 /**
  * Enqueue parent styles, child brand tokens, and web fonts.
  */

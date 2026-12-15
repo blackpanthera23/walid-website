@@ -3,7 +3,8 @@
  * SEO + schema for Poliklinik Walid.
  *
  * Branch pages are the local-search engine, so they emit MedicalClinic JSON-LD built from CPT
- * fields. Rank Math handles titles/meta/sitemap; this adds the structured data it does not.
+ * fields. SureRank handles titles/meta/sitemap on the live site; this adds the structured data it
+ * does not and overrides the front-page title/description.
  *
  * @package walid
  */
@@ -99,3 +100,44 @@ function walid_skip_link() {
 	echo '<a class="walid-skip-link screen-reader-text" href="#primary">' . esc_html__( 'Skip to content', 'walid' ) . '</a>';
 }
 add_action( 'wp_body_open', 'walid_skip_link' );
+
+/**
+ * Front-page SEO title and description.
+ *
+ * On the live site meta comes from SureRank: without this the home title falls back to
+ * "<page title> - DrWalid" and the description is auto-pulled from the emergency notice at the
+ * top of the page content. Filter both while SureRank renders the front page; core title parts
+ * cover a stack where SureRank is absent.
+ */
+function walid_front_page_seo_title() {
+	return __( "Poliklinik Walid | Minor Surgery, Aesthetics & Women's Health", 'walid' );
+}
+
+function walid_front_page_seo_description() {
+	return __( 'Surgeon-led day-care minor surgery, aesthetics and women\'s health, with general practice across our branch network. Book via WhatsApp.', 'walid' );
+}
+
+function walid_filter_front_page_title( $title ) {
+	return is_front_page() ? walid_front_page_seo_title() : $title;
+}
+add_filter( 'surerank_final_title', 'walid_filter_front_page_title', 20 );
+
+function walid_filter_front_page_meta( $meta_data ) {
+	if ( is_front_page() && is_array( $meta_data ) ) {
+		$description                       = walid_front_page_seo_description();
+		$meta_data['page_description']     = $description;
+		$meta_data['facebook_description'] = $description;
+		$meta_data['twitter_description']  = $description;
+	}
+	return $meta_data;
+}
+add_filter( 'surerank_set_meta', 'walid_filter_front_page_meta', 20 );
+
+function walid_filter_front_page_title_parts( $parts ) {
+	if ( is_front_page() ) {
+		$parts['title'] = walid_front_page_seo_title();
+		unset( $parts['tagline'], $parts['site'] );
+	}
+	return $parts;
+}
+add_filter( 'document_title_parts', 'walid_filter_front_page_title_parts' );
