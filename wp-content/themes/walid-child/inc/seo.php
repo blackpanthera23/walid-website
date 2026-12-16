@@ -706,9 +706,11 @@ function walid_robots_txt( $output, $public ) {
 		'# Training-only crawler: not used for search or citations.',
 		'User-agent: CCBot',
 		'Disallow: /',
-		'',
-		'Sitemap: ' . home_url( '/sitemap.xml' ),
 	);
+	if ( false === stripos( (string) $output, 'Sitemap:' ) ) {
+		$lines[] = '';
+		$lines[] = 'Sitemap: ' . home_url( '/wp-sitemap.xml' );
+	}
 	return rtrim( (string) $output ) . "\n\n" . implode( "\n", $lines ) . "\n";
 }
 add_filter( 'robots_txt', 'walid_robots_txt', 20, 2 );
