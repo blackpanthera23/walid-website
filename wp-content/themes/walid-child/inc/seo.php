@@ -927,3 +927,18 @@ function walid_serve_llms_txt() {
 	exit;
 }
 add_action( 'template_redirect', 'walid_serve_llms_txt', 0 );
+
+/**
+ * Permanently redirect the retired /governance/ URL to the About page.
+ */
+function walid_redirect_retired_paths() {
+	if ( empty( $_SERVER['REQUEST_URI'] ) ) {
+		return;
+	}
+	$path = (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	if ( '/governance' === untrailingslashit( $path ) ) {
+		wp_safe_redirect( home_url( '/about/' ), 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'walid_redirect_retired_paths', 1 );
