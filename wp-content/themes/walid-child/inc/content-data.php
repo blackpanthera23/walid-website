@@ -734,6 +734,7 @@ return json_decode(
    "fields": {
     "doctor_role": "Principal doctor, minor surgery",
     "doctor_qualifications": "MMC-registered",
+    "doctor_mmc_url": "https://merits.mmc.gov.my/viewDoctor/67253/search",
     "doctor_is_leadership": 1,
     "doctor_bio": "Principal doctor at Poliklinik Walid, leading the group's surgeon-led day-care minor surgery."
    },
@@ -795,6 +796,126 @@ return json_decode(
      }
     ],
     "proc_questions": "Is this definitely xanthelasma, or could it be something else?\nDo I need a lipid profile, and who follows up the result?\nWhich removal method are you recommending for my lesion, and why that one?\nWhat will the scar look like, and how long until it settles?\nHow likely is it to come back, and what would you do if it does?"
+   },
+   "refs": {
+    "proc_parent_service": "service:minor-surgery",
+    "proc_branches": [
+     "branch:ampang",
+     "branch:jalan-baru"
+    ]
+   },
+   "images": {},
+   "meta": {}
+  },
+  {
+   "type": "procedure",
+   "slug": "lipoma-removal",
+   "title": "Lipoma removal",
+   "status": "publish",
+   "order": 10,
+   "excerpt": "",
+   "content": "",
+   "terms": {},
+   "fields": {
+    "proc_summary": "A soft fatty lump under the skin, assessed and removed in a day-care visit.",
+    "proc_wa_routing": "minor_surgery",
+    "proc_what": "<p>A lipoma is a benign growth of fat cells that sits under the skin. It feels soft and doughy, moves slightly under the finger, and usually grows slowly over years. Most are painless and a few centimetres across.</p><p>Lipomas are common in adults and can appear anywhere fat is present, most often on the trunk, shoulders, neck and upper arms. They are not cancer, and most need no treatment unless they are large, changing, painful, catching on clothing or worrying you.</p>",
+    "proc_note": "A doctor should examine any lump that is growing quickly, feels hard or fixed, or is painful, because some other lumps can look similar. Removal is usually chosen for size, symptoms or peace of mind, and the tissue removed can be sent for examination if the doctor thinks it is needed.",
+    "proc_methods": [
+     {
+      "name": "Surgical excision",
+      "body": "The lump is removed through a small cut under local anaesthetic. The whole sac is taken out where possible, which gives the lowest chance of it returning. The wound is closed with stitches and leaves a fine line scar."
+     },
+     {
+      "name": "Minimal incision removal",
+      "body": "For suitable soft lipomas, a very small cut allows the lump to be eased out. It leaves a shorter scar and is often quicker, though the chance of recurrence is slightly higher if any tissue is left behind."
+     },
+     {
+      "name": "Observation",
+      "body": "A lipoma that is small, stable and painless can simply be left alone and checked if it changes."
+     }
+    ],
+    "proc_expect": [
+     {
+      "name": "Assessment",
+      "body": "The doctor feels the lump, asks how long it has been there and whether it has changed, and checks whether removal is appropriate or another test is needed first."
+     },
+     {
+      "name": "Method and consent",
+      "body": "You are told which method is proposed, why, what the scar and recovery are likely to be, and how long to allow. You decide."
+     },
+     {
+      "name": "The procedure",
+      "body": "Performed under local anaesthetic, so the area is numb but you stay awake. Most lipoma removals are short and done as an outpatient visit."
+     },
+     {
+      "name": "Aftercare and review",
+      "body": "You are given wound care instructions and a review point. Stitches are usually removed after about a week to ten days, depending on the site."
+     }
+    ],
+    "proc_questions": "Is this definitely a lipoma, or could it be something else?\nDo I need any test or scan before removal?\nWhich removal method are you recommending for my lump, and why that one?\nWhat will the scar look like, and how long until it settles?\nHow likely is it to come back after removal?"
+   },
+   "refs": {
+    "proc_parent_service": "service:minor-surgery",
+    "proc_branches": [
+     "branch:ampang",
+     "branch:jalan-baru"
+    ]
+   },
+   "images": {},
+   "meta": {}
+  },
+  {
+   "type": "procedure",
+   "slug": "wart-removal",
+   "title": "Wart removal",
+   "status": "publish",
+   "order": 20,
+   "excerpt": "",
+   "content": "",
+   "terms": {},
+   "fields": {
+    "proc_summary": "A small viral skin growth, assessed and treated in a day-care visit.",
+    "proc_wa_routing": "minor_surgery",
+    "proc_what": "<p>A wart is a small, rough growth on the skin caused by infection with the human papillomavirus (HPV). It is harmless and often goes away on its own, but can be unsightly, catch on clothing or spread to other areas.</p><p>Common warts appear most often on the hands, fingers and knees. Warts on the face or near the eye need careful assessment before any treatment is chosen.</p>",
+    "proc_note": "Warts can come back after treatment because the virus may remain in the skin around them. Treating a wart does not always remove the virus, so recurrence is possible and a repeat visit may be needed.",
+    "proc_methods": [
+     {
+      "name": "Cryotherapy",
+      "body": "The wart is frozen with liquid nitrogen, which damages the tissue so it falls off over the following days. Often needs more than one session."
+     },
+     {
+      "name": "Electrosurgery",
+      "body": "Controlled heat removes the wart under local anaesthetic. It is quick, and a small wound forms and heals over days to weeks."
+     },
+     {
+      "name": "Curettage and cautery",
+      "body": "The wart is scraped away under local anaesthetic and the base is cauterised. It suits some firm, raised warts and leaves a small scab that heals."
+     },
+     {
+      "name": "Topical treatment",
+      "body": "For suitable warts, a medicine applied at home over weeks may be advised, alone or after a procedure."
+     }
+    ],
+    "proc_expect": [
+     {
+      "name": "Assessment",
+      "body": "The doctor examines the wart, asks how long it has been there and whether it has spread, and confirms it is a wart rather than another skin growth."
+     },
+     {
+      "name": "Method and consent",
+      "body": "You are told which method is proposed, why, what the wound and healing are likely to be, and that repeat treatment may be needed. You decide."
+     },
+     {
+      "name": "The procedure",
+      "body": "Performed under local anaesthetic or with freezing, so the area is numb or cold. Most removals are short and done as an outpatient visit."
+     },
+     {
+      "name": "Aftercare and review",
+      "body": "You are given wound care instructions and a review point. Recurrence is possible, so follow-up matters."
+     }
+    ],
+    "proc_questions": "Is this definitely a wart, or could it be something else?\nWhich treatment are you recommending for my wart, and why that one?\nHow many sessions might I need?\nWhat will the wound look like while it heals?\nHow likely is it to come back, and what would you do if it does?"
    },
    "refs": {
     "proc_parent_service": "service:minor-surgery",

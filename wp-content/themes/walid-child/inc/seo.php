@@ -17,11 +17,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Stable @id for the organisation node, referenced by doctors, services and branches.
+ * Matches SureRank's own Organization @id so the two JSON-LD blocks describe one entity.
  *
  * @return string
  */
 function walid_org_id() {
-	return trailingslashit( home_url( '/' ) ) . '#medicalorganization';
+	return trailingslashit( home_url( '/' ) ) . '#organization';
 }
 
 /**
@@ -162,15 +163,20 @@ function walid_opening_hours_spec( $hours ) {
  * @return array<string,mixed>
  */
 function walid_organization_node() {
-	$stats = walid_stats();
-	$data  = array(
+	$stats    = walid_stats();
+	$logo_id  = (int) get_theme_mod( 'custom_logo' );
+	$logo_url = $logo_id ? wp_get_attachment_image_url( $logo_id, 'full' ) : '';
+	if ( ! $logo_url ) {
+		$logo_url = get_stylesheet_directory_uri() . '/assets/logo.jpg';
+	}
+	$data = array(
 		'@type'             => 'MedicalOrganization',
 		'@id'               => walid_org_id(),
 		'name'              => 'Poliklinik Walid',
 		'alternateName'     => array( 'DrWalid', 'Dr Walid' ),
 		'legalName'         => 'Walid Healthcare Group Sdn. Bhd.',
 		'url'               => home_url( '/' ),
-		'logo'              => get_stylesheet_directory_uri() . '/assets/logo.jpg',
+		'logo'              => $logo_url,
 		'telephone'         => '+' . WALID_WA_GENERAL,
 		'medicalSpecialty'  => array( 'PrimaryCare', 'Surgical' ),
 		'sameAs'            => walid_same_as(),
@@ -181,7 +187,11 @@ function walid_organization_node() {
 			'bestRating'  => '5',
 		),
 	);
-	$area  = walid_area_served();
+	$tagline = walid_plain_text( get_bloginfo( 'description' ) );
+	if ( $tagline ) {
+		$data['slogan'] = $tagline;
+	}
+	$area = walid_area_served();
 	if ( $area ) {
 		$data['areaServed'] = $area;
 	}
@@ -241,6 +251,10 @@ function walid_physician_node( $id ) {
 	$role = get_field( 'doctor_role', $id );
 	if ( $role ) {
 		$node['jobTitle'] = walid_plain_text( $role );
+	}
+	$mmc = get_field( 'doctor_mmc_url', $id );
+	if ( $mmc ) {
+		$node['sameAs'] = array( esc_url_raw( $mmc ) );
 	}
 	$lead = get_field( 'doctor_lead_for', $id );
 	if ( is_array( $lead ) && $lead ) {
@@ -582,6 +596,10 @@ function walid_seo_meta_for_request() {
 			'privacy-policy'         => array(
 				__( 'Privacy Policy | Poliklinik Walid', 'walid' ),
 				__( 'Read how Poliklinik Walid and Walid Healthcare Group Sdn. Bhd. handle personal data collected through this website.', 'walid' ),
+			),
+			'patient-reviews'        => array(
+				__( 'Patient Reviews | Poliklinik Walid', 'walid' ),
+				__( 'Read real Google reviews from patients treated at Poliklinik Walid for minor surgery, aesthetics and women\'s health across our branches.', 'walid' ),
 			),
 		);
 		if ( isset( $map[ $slug ] ) ) {

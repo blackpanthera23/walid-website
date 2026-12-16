@@ -89,6 +89,10 @@ while ( have_posts() ) :
 						}
 					);
 					if ( $procedures ) :
+						$proc_links = array();
+						foreach ( get_posts( array( 'post_type' => 'procedure', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'no_found_rows' => true ) ) as $proc_id ) {
+							$proc_links[ strtolower( get_the_title( $proc_id ) ) ] = get_permalink( $proc_id );
+						}
 						?>
 						<section class="svc-procedures">
 							<h2><?php esc_html_e( 'Procedures we perform', 'walid' ); ?></h2>
@@ -102,7 +106,17 @@ while ( have_posts() ) :
 									?>
 									<li class="proc-item"<?php echo $proc_desc ? ' title="' . esc_attr( $proc_desc ) . '"' : ''; ?>>
 										<span class="proc-check" aria-hidden="true"></span>
-										<span class="proc-name"><?php echo esc_html( $proc_name ); ?></span>
+										<?php
+										$proc_key = strtolower( $proc_name );
+										$proc_url = '';
+										foreach ( $proc_links as $proc_title => $proc_link ) {
+											if ( $proc_title === $proc_key || 0 === strpos( $proc_title, $proc_key . ' ' ) ) {
+												$proc_url = $proc_link;
+												break;
+											}
+										}
+										?>
+										<span class="proc-name"><?php if ( $proc_url ) : ?><a href="<?php echo esc_url( $proc_url ); ?>"><?php echo esc_html( $proc_name ); ?></a><?php else : ?><?php echo esc_html( $proc_name ); ?><?php endif; ?></span>
 									</li>
 								<?php endforeach; ?>
 							</ul>

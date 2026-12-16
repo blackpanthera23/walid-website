@@ -27,6 +27,13 @@
 			"instructions": "MMC registration etc."
 		},
 		{
+			"key": "field_doctor_mmc_url",
+			"label": "MMC profile URL",
+			"name": "doctor_mmc_url",
+			"type": "url",
+			"instructions": "Public Malaysian Medical Council registration profile link, if published. Added to schema sameAs."
+		},
+		{
 			"key": "field_doctor_photo",
 			"label": "Photo",
 			"name": "doctor_photo",
