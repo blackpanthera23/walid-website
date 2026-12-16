@@ -942,3 +942,11 @@ function walid_redirect_retired_paths() {
 	}
 }
 add_action( 'template_redirect', 'walid_redirect_retired_paths', 1 );
+
+/**
+ * Google Search Console URL-prefix verification tag for https://poliklinikdrwalid.com/.
+ */
+function walid_gsc_verification_tag() {
+	echo '<meta name="google-site-verification" content="h7F9HHBMtgplU7W_9VJepVqnRdMqMxJI2FZa2NwdLwk" />' . "\n";
+}
+add_action( 'wp_head', 'walid_gsc_verification_tag', 1 );
