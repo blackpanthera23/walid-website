@@ -709,6 +709,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adju
 }
 .wh-rating-num i {
 	font-style: normal;
+	font-variant-numeric: tabular-nums;
 }
 .wh-rating .wh-stars {
 	color: var(--wh-gold);
@@ -720,10 +721,26 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adju
 	font-size: .9688rem;
 	color: var(--wh-muted);
 }
+.wh-motion-toggle:not([hidden]) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 10px 18px;
+	margin-top: 20px;
+	border: 1px solid var(--wh-navy);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--wh-navy);
+	font: 600 .875rem/1.4 var(--wh-sans);
+	cursor: pointer;
+}
+.wh-marquee-track.is-paused,
+.wh-flags-track.is-paused { animation-play-state: paused !important; }
+.wh-motion-toggle:focus-visible { outline: 3px solid var(--wh-navy); outline-offset: 3px; }
 .wh-marquee {
-	overflow: hidden;
-	-webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-	mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
 }
 .wh-marquee-track {
 	display: flex;
@@ -1235,10 +1252,16 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adju
 	.wh-btn {
 		translate: var(--wh-mx, 0) var(--wh-my, 0);
 	}
-	.wh-marquee-track {
+	html.m-js .wh-marquee {
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+		mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+	}
+	html.m-js .wh-marquee-track {
 		animation: wh-slide 80s linear infinite;
 	}
-	.wh-marquee:hover .wh-marquee-track {
+	.wh-marquee:hover .wh-marquee-track,
+	.wh-marquee:focus-within .wh-marquee-track {
 		animation-play-state: paused;
 	}
 	html.m-js .wh-map .wh-land {
@@ -1396,9 +1419,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adju
 /* Flag strip: a slow marquee (pauses on hover); a scrollable row when motion is reduced. */
 .wh-flags {
 	margin-top: clamp(48px, 6vw, 80px);
-	overflow: hidden;
-	-webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-	mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
 }
 .wh-flags-track { display: flex; gap: 12px; width: max-content; padding: 4px 0; }
 .wh-flags-track li {
@@ -1423,6 +1445,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adju
 	.wh-flags-track { padding-inline: 24px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+	html.m-js .wh-flags {
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+		mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+	}
 	.wh-flags-track.is-looping { animation: wh-flags 60s linear infinite; }
 	.wh-flags:hover .wh-flags-track, .wh-flags:focus-within .wh-flags-track { animation-play-state: paused; }
 	@keyframes wh-flags { to { transform: translateX(-50%); } }

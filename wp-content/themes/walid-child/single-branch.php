@@ -47,7 +47,7 @@ while ( have_posts() ) :
 					</p>
 					<h1><?php the_title(); ?></h1>
 					<?php if ( has_excerpt() ) : ?><p class="lede"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
-					<p style="margin-top:18px;"><a class="btn btn-wa" href="<?php echo $wa; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" target="_blank" rel="noopener"><?php esc_html_e( 'WhatsApp this branch', 'walid' ); ?></a></p>
+					<p style="margin-top:18px;"><a class="btn btn-wa" href="<?php echo $wa; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Ask our team about this branch', 'walid' ); ?></a></p>
 				</div>
 			</div>
 		</header>

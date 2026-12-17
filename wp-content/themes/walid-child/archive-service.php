@@ -63,7 +63,7 @@ $hero_pillar = 'Minor Surgery';
 				$accent_class = 'walid-general';
 			}
 			?>
-			<section class="group pillar-section pillar-tinted <?php echo esc_attr( $accent_class ); ?><?php echo $is_hero ? ' is-hero' : ''; ?>">
+			<section id="<?php echo esc_attr( $term->slug ); ?>" class="group pillar-section pillar-tinted <?php echo esc_attr( $accent_class ); ?><?php echo $is_hero ? ' is-hero' : ''; ?>">
 				<div class="group-head">
 					<h2><?php echo esc_html( $pillar_name ); ?></h2>
 					<?php if ( $is_hero ) : ?>

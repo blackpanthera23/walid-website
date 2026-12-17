@@ -35,6 +35,10 @@ $archive    = static function ( $post_type ) {
 	$link = get_post_type_archive_link( $post_type );
 	return $link ? $link : home_url( '/' );
 };
+$pillar_url = static function ( $name ) use ( $archive ) {
+	$term = get_term_by( 'name', $name, 'pillar' );
+	return $archive( 'service' ) . ( $term ? '#' . $term->slug : '' );
+};
 $phone_fmt  = static function ( $e164 ) {
 	$national = '0' . substr( preg_replace( '/\D/', '', (string) $e164 ), 2 );
 	return preg_replace( '/^(\d{3})(\d{3})(\d{4})$/', '$1-$2 $3', $national );
@@ -81,6 +85,7 @@ $intl_count                 = count( $intl_countries );
 				<div class="wh-chip wh-chip-rating" data-pop="0">
 					<span class="wh-chip-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
 					<span><?php echo wp_kses( sprintf( /* translators: 1: rating, 2: review count */ __( '<b>%1$s</b> from %2$s Google reviews', 'walid' ), esc_html( $stats['rating'] ), esc_html( $stats['reviews'] ) ), array( 'b' => array() ) ); ?></span>
+					<span><?php esc_html_e( 'Ampang · 16 Nov 2026', 'walid' ); ?></span>
 				</div>
 				<div class="wh-chip wh-chip-day" data-pop="1">
 					<svg class="wh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -99,9 +104,9 @@ $intl_count                 = count( $intl_countries );
 					<a class="wh-btn wh-btn-outline" data-magnet href="#services"><span><?php esc_html_e( 'Explore services', 'walid' ); ?></span></a>
 				</div>
 				<ul class="wh-hero-proof" data-hero="4">
-					<li><b><?php echo esc_html( $stats['tiktok'] ); ?></b><span><?php esc_html_e( 'on TikTok', 'walid' ); ?></span></li>
-					<li><b><?php echo esc_html( $stats['facebook'] ); ?></b><span><?php esc_html_e( 'on Facebook', 'walid' ); ?></span></li>
-					<li><b><?php echo esc_html( $stats['rating'] ); ?>&#9733;</b><span><?php esc_html_e( 'Google rating', 'walid' ); ?></span></li>
+					<li><b><?php echo esc_html( $stats['tiktok'] ); ?></b><span><?php esc_html_e( 'Dr Walid\'s TikTok', 'walid' ); ?></span></li>
+					<li><b><?php echo esc_html( $stats['facebook'] ); ?></b><span><?php esc_html_e( 'Clinic Facebook', 'walid' ); ?></span></li>
+					<li><b><?php echo esc_html( $stats['rating'] ); ?>&#9733;</b><span><?php esc_html_e( 'Ampang Google rating', 'walid' ); ?></span></li>
 				</ul>
 			</div>
 		</div>
@@ -142,18 +147,18 @@ $intl_count                 = count( $intl_countries );
 				<li>
 					<?php if ( $social_url( 'TikTok' ) ) : ?><a class="wh-stat-link" href="<?php echo esc_url( $social_url( 'TikTok' ) ); ?>" target="_blank" rel="noopener"><?php endif; ?>
 					<b><i data-count="<?php echo esc_attr( $tt_n ); ?>" data-decimals="<?php echo esc_attr( $tt_d ); ?>"><?php echo esc_html( $tt_n ); ?></i><?php echo esc_html( $tt_s ); ?></b>
-					<span><?php esc_html_e( 'TikTok followers', 'walid' ); ?></span>
+					<span><?php esc_html_e( 'Dr Walid\'s TikTok followers', 'walid' ); ?></span>
 					<?php if ( $social_url( 'TikTok' ) ) : ?></a><?php endif; ?>
 				</li>
 				<li>
 					<?php if ( $social_url( 'Facebook' ) ) : ?><a class="wh-stat-link" href="<?php echo esc_url( $social_url( 'Facebook' ) ); ?>" target="_blank" rel="noopener"><?php endif; ?>
 					<b><i data-count="<?php echo esc_attr( $fb_n ); ?>" data-decimals="<?php echo esc_attr( $fb_d ); ?>"><?php echo esc_html( $fb_n ); ?></i><?php echo esc_html( $fb_s ); ?></b>
-					<span><?php esc_html_e( 'Facebook followers', 'walid' ); ?></span>
+					<span><?php esc_html_e( 'Clinic Facebook followers', 'walid' ); ?></span>
 					<?php if ( $social_url( 'Facebook' ) ) : ?></a><?php endif; ?>
 				</li>
 				<li>
 					<b><i data-count="<?php echo esc_attr( $rt_n ); ?>" data-decimals="<?php echo esc_attr( $rt_d ); ?>"><?php echo esc_html( $stats['rating'] ); ?></i><em>&#9733;</em></b>
-					<span><?php echo esc_html( sprintf( /* translators: %s: review count */ __( 'from %s Google reviews', 'walid' ), $stats['reviews'] ) ); ?></span>
+					<span><?php echo esc_html( sprintf( /* translators: %s: review count */ __( 'Ampang: %s Google reviews · 16 Nov 2026', 'walid' ), $stats['reviews'] ) ); ?></span>
 				</li>
 			</ul>
 		</div>
@@ -213,7 +218,7 @@ $intl_count                 = count( $intl_countries );
 			'title' => __( 'Aesthetics', 'walid' ),
 			'text'  => __( 'Refined, doctor-led aesthetic treatments.', 'walid' ),
 			'cta'   => __( 'Explore', 'walid' ),
-			'url'   => $archive( 'service' ),
+			'url'   => $pillar_url( 'Aesthetics' ),
 			'icon'  => '<path d="m24 6 3.5 10.5L38 20l-10.5 3.5L24 34l-3.5-10.5L10 20l10.5-3.5z"/><path d="m37 32 1.5 4.5L43 38l-4.5 1.5L37 44l-1.5-4.5L31 38l4.5-1.5z"/>',
 		),
 		array(
@@ -223,7 +228,7 @@ $intl_count                 = count( $intl_countries );
 			'title' => __( "Antenatal & women's health", 'walid' ),
 			'text'  => __( 'Pregnancy scans from 7 weeks, led by a dedicated specialist.', 'walid' ),
 			'cta'   => __( 'Explore', 'walid' ),
-			'url'   => $archive( 'service' ),
+			'url'   => $pillar_url( "Antenatal & Women's Health" ),
 			'icon'  => '<path d="M24 40C12 31 8 24 8 17a9 9 0 0 1 16-5.5A9 9 0 0 1 40 17c0 7-4 14-16 23z"/>',
 		),
 		array(
@@ -236,7 +241,7 @@ $intl_count                 = count( $intl_countries );
 				? sprintf( __( 'Everyday care across our %s-branch network.', 'walid' ), walid_number_word( $branch_count ) )
 				: __( 'Everyday care across our network.', 'walid' ),
 			'cta'   => __( 'Explore', 'walid' ),
-			'url'   => $archive( 'service' ),
+			'url'   => $pillar_url( 'General Medicine' ),
 			'icon'  => '<path d="M8 18h8l4-8 8 22 4-14h8"/>',
 		),
 		array(
@@ -442,14 +447,17 @@ $intl_count                 = count( $intl_countries );
 				<div class="wh-rating" data-reveal data-d="1">
 					<b class="wh-rating-num"><i data-count="<?php echo esc_attr( $rt_n ); ?>" data-decimals="<?php echo esc_attr( $rt_d ); ?>"><?php echo esc_html( $stats['rating'] ); ?></i></b>
 					<div>
-						<div class="wh-stars" role="img" aria-label="<?php esc_attr_e( '5 out of 5 stars', 'walid' ); ?>">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-						<span><?php echo esc_html( sprintf( /* translators: %s: review count */ __( 'from %s Google reviews', 'walid' ), $stats['reviews'] ) ); ?></span>
+						<div class="wh-stars" role="img" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: rating */ __( '%s out of 5 stars', 'walid' ), $stats['rating'] ) ); ?>">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+						<span><?php echo esc_html( sprintf( /* translators: %s: review count */ __( 'Ampang: %s Google reviews · 16 Nov 2026', 'walid' ), $stats['reviews'] ) ); ?></span>
 					</div>
 				</div>
+				<?php if ( $review_cards ) : ?>
+					<button class="wh-motion-toggle" data-motion-toggle aria-controls="whMarquee" aria-pressed="false" data-pause-label="<?php esc_attr_e( 'Pause reviews', 'walid' ); ?>" data-resume-label="<?php esc_attr_e( 'Resume reviews', 'walid' ); ?>" hidden><?php esc_html_e( 'Pause reviews', 'walid' ); ?></button>
+				<?php endif; ?>
 			</header>
 		</div>
 		<?php if ( $review_cards ) : ?>
-			<div class="wh-marquee" aria-label="<?php esc_attr_e( 'Patient reviews', 'walid' ); ?>">
+			<div class="wh-marquee" role="region" tabindex="0" aria-label="<?php esc_attr_e( 'Patient reviews', 'walid' ); ?>">
 				<div class="wh-marquee-track" id="whMarquee">
 					<?php foreach ( $review_cards as $rc ) : ?>
 						<figure class="wh-rev">
@@ -601,8 +609,11 @@ $intl_count                 = count( $intl_countries );
 				</div>
 			<?php endif; ?>
 		</div>
-		<div class="wh-flags" aria-label="<?php esc_attr_e( 'Countries our patients travel from', 'walid' ); ?>">
-			<ul class="wh-flags-track">
+		<div class="wh-container">
+			<button class="wh-motion-toggle" data-motion-toggle aria-controls="whFlags" aria-pressed="false" data-pause-label="<?php esc_attr_e( 'Pause countries', 'walid' ); ?>" data-resume-label="<?php esc_attr_e( 'Resume countries', 'walid' ); ?>" hidden><?php esc_html_e( 'Pause countries', 'walid' ); ?></button>
+		</div>
+		<div class="wh-flags" role="region" tabindex="0" aria-label="<?php esc_attr_e( 'Countries our patients travel from', 'walid' ); ?>">
+			<ul class="wh-flags-track" id="whFlags">
 				<?php foreach ( $intl_countries as $c ) : ?>
 					<li><?php echo walid_flag_img( $c['iso'], 'wh-flag' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper. ?><span><?php echo esc_html( $c['name'] ); ?></span></li>
 				<?php endforeach; ?>

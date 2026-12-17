@@ -75,10 +75,10 @@ while ( have_posts() ) :
 					</section>
 
 					<?php $stats = walid_stats(); ?>
-					<section class="doc-block doc-proof reveal-group">
-						<div class="doc-stat"><b><?php echo esc_html( $stats['rating'] ); ?>&#9733;</b><span><?php echo esc_html( sprintf( /* translators: %s: count */ __( 'from %s Google reviews', 'walid' ), $stats['reviews'] ) ); ?></span></div>
-						<div class="doc-stat"><b><?php echo esc_html( $stats['tiktok'] ); ?></b><span><?php esc_html_e( 'following on TikTok', 'walid' ); ?></span></div>
-						<div class="doc-stat"><b><?php echo esc_html( $stats['facebook'] ); ?></b><span><?php esc_html_e( 'on Facebook', 'walid' ); ?></span></div>
+					<section class="doc-block doc-proof reveal-group" aria-label="<?php esc_attr_e( 'Clinic and social profile snapshots', 'walid' ); ?>">
+						<div class="doc-stat"><b><?php echo esc_html( $stats['rating'] ); ?>&#9733;</b><span><?php echo esc_html( sprintf( /* translators: %s: count */ __( 'Ampang: %s Google reviews · 16 Nov 2026', 'walid' ), $stats['reviews'] ) ); ?></span></div>
+						<div class="doc-stat"><b><?php echo esc_html( $stats['tiktok'] ); ?></b><span><?php esc_html_e( 'on Dr Walid\'s TikTok profile', 'walid' ); ?></span></div>
+						<div class="doc-stat"><b><?php echo esc_html( $stats['facebook'] ); ?></b><span><?php esc_html_e( 'on the clinic\'s Facebook page', 'walid' ); ?></span></div>
 					</section>
 				</div>
 

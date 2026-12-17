@@ -254,8 +254,6 @@ function walid_brand_footer() {
 					<h4><?php esc_html_e( 'Services', 'walid' ); ?></h4>
 					<ul>
 						<?php
-						// The four care pillars, each linking to its lead service page when one
-						// exists, else falling back to the services archive.
 						$footer_pillars = array(
 							'Minor Surgery',
 							'Aesthetics',
@@ -267,25 +265,7 @@ function walid_brand_footer() {
 							$fp_term = get_term_by( 'name', $fp, 'pillar' );
 							$fp_link = $services_archive;
 							if ( $fp_term ) {
-								$fp_services = get_posts(
-									array(
-										'post_type'      => 'service',
-										'posts_per_page' => 1,
-										'orderby'        => 'menu_order title',
-										'order'          => 'ASC',
-										'fields'         => 'ids',
-										'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
-											array(
-												'taxonomy' => 'pillar',
-												'field'    => 'term_id',
-												'terms'    => $fp_term->term_id,
-											),
-										),
-									)
-								);
-								if ( $fp_services ) {
-									$fp_link = get_permalink( $fp_services[0] );
-								}
+								$fp_link .= '#' . $fp_term->slug;
 							}
 							?>
 							<li><a href="<?php echo esc_url( $fp_link ); ?>"><?php echo esc_html( $fp ); ?></a></li>
@@ -328,6 +308,18 @@ function walid_brand_footer() {
 			<div class="walid-legal">
 				<?php esc_html_e( 'MMC-registered doctors. Patient records kept confidential under the PDPA 2010.', 'walid' ); ?><br />
 				<?php esc_html_e( 'Walid Healthcare Group Sdn. Bhd. (1466692-A).', 'walid' ); ?>
+				<?php
+				$privacy_url = get_privacy_policy_url();
+				if ( ! $privacy_url ) {
+					$privacy_page = get_page_by_path( 'privacy-policy' );
+					if ( $privacy_page && 'publish' === $privacy_page->post_status ) {
+						$privacy_url = get_permalink( $privacy_page );
+					}
+				}
+				?>
+				<?php if ( $privacy_url ) : ?>
+					<br /><a href="<?php echo esc_url( $privacy_url ); ?>" rel="privacy-policy"><?php esc_html_e( 'Privacy policy', 'walid' ); ?></a>
+				<?php endif; ?>
 			</div>
 		</div>
 	</footer>
@@ -345,6 +337,9 @@ function walid_floating_whatsapp() {
 	}
 	if ( is_singular( 'branch' ) && get_field( 'branch_provides_minor_surgery' ) ) {
 		$context = 'minor_surgery';
+	}
+	if ( is_singular( 'procedure' ) ) {
+		$context = get_field( 'proc_wa_routing' ) ? get_field( 'proc_wa_routing' ) : 'minor_surgery';
 	}
 	printf(
 		'<a class="walid-fab" href="%s" target="_blank" rel="noopener">%s %s</a>',

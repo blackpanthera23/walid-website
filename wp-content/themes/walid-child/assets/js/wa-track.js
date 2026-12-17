@@ -11,11 +11,15 @@
 		return;
 	}
 
-	function lineFor(href) {
-		if (href.indexOf('wa.me/' + cfg.minorSurgery) !== -1) {
+	function lineFor(anchor) {
+		if (anchor.hostname !== 'wa.me' && anchor.hostname !== 'wasap.my') {
+			return '';
+		}
+		var number = anchor.pathname.replace(/^\//, '').replace(/\/$/, '');
+		if (number === cfg.minorSurgery) {
 			return 'minor_surgery';
 		}
-		if (href.indexOf('wa.me/' + cfg.general) !== -1) {
+		if (number === cfg.general) {
 			return 'general';
 		}
 		return '';
@@ -41,11 +45,11 @@
 	document.addEventListener(
 		'click',
 		function (e) {
-			var a = e.target.closest ? e.target.closest('a[href*="wa.me/"]') : null;
+			var a = e.target.closest ? e.target.closest('a[href]') : null;
 			if (!a) {
 				return;
 			}
-			var line = lineFor(a.getAttribute('href') || '');
+			var line = lineFor(a);
 			if (!line) {
 				return;
 			}

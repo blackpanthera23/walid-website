@@ -35,6 +35,18 @@
 		p.addEventListener('mouseleave', function () { hot(id, false); });
 	});
 
+	if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+		$$('[data-motion-toggle]').forEach(function (button) {
+			var track = document.getElementById(button.getAttribute('aria-controls'));
+			button.hidden = false;
+			button.addEventListener('click', function () {
+				var paused = track.classList.toggle('is-paused');
+				button.setAttribute('aria-pressed', String(paused));
+				button.textContent = button.getAttribute(paused ? 'data-resume-label' : 'data-pause-label');
+			});
+		});
+	}
+
 	if (!root.classList.contains('m-js') || !('IntersectionObserver' in window)) {
 		return;
 	}
