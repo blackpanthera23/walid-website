@@ -153,7 +153,7 @@ while ( have_posts() ) :
 			if ( $branches ) :
 				?>
 				<section class="svc-where reveal">
-					<h2><?php echo esc_html( sprintf( /* translators: %s: service title */ __( 'Where we perform %s', 'walid' ), strtolower( get_the_title() ) ) ); ?></h2>
+					<h2><?php echo esc_html( 'walid-minor' === $accent_class ? sprintf( /* translators: %s: service title */ __( 'Where we perform %s', 'walid' ), strtolower( get_the_title() ) ) : __( 'Where this service is available', 'walid' ) ); ?></h2>
 					<p class="muted"><?php esc_html_e( 'This service is available at the branches below. Choose the one nearest you.', 'walid' ); ?></p>
 					<div class="where-grid reveal-group">
 						<?php foreach ( $branches as $bid ) : ?>
@@ -167,8 +167,8 @@ while ( have_posts() ) :
 			<?php endif; ?>
 
 			<?php
-			// "Why day-care surgery" — donut stats, now placed directly under "Where we perform".
-			if ( ! empty( $procedures ) ) :
+			// "Why day-care surgery" — donut stats, only relevant to the Minor Surgery pillar.
+			if ( 'walid-minor' === $accent_class && ! empty( $procedures ) ) :
 				?>
 				<section class="svc-stats reveal">
 					<h2><?php esc_html_e( 'Why day-care surgery', 'walid' ); ?></h2>
@@ -235,36 +235,89 @@ while ( have_posts() ) :
 			<?php endif; ?>
 
 			<?php
-			// Brand promise band (one promise).
+			// Brand promise band (one promise), worded for the pillar.
+			$promise_lines = array(
+				'walid-minor'     => __( 'Assessed, treated and home the same day, by a team you can message anytime.', 'walid' ),
+				'walid-antenatal' => __( 'Care through every stage of pregnancy and beyond, by a team you can message anytime.', 'walid' ),
+				'walid-aesthetic' => __( 'Doctor-led treatments planned around you, by a team you can message anytime.', 'walid' ),
+				'walid-general'   => __( 'Everyday care across our branch network, by a team you can message anytime.', 'walid' ),
+			);
+			$promise_line = isset( $promise_lines[ $accent_class ] ) ? $promise_lines[ $accent_class ] : $promise_lines['walid-minor'];
 			?>
 			<section class="svc-promise reveal" aria-label="<?php esc_attr_e( 'Our promise', 'walid' ); ?>">
 				<div class="promise-inner">
 					<p class="eyebrow"><?php esc_html_e( 'Our promise', 'walid' ); ?></p>
-					<p class="promise-line"><?php esc_html_e( 'Assessed, treated and home the same day, by a team you can message anytime.', 'walid' ); ?></p>
+					<p class="promise-line"><?php echo esc_html( $promise_line ); ?></p>
 					<p style="margin:0;"><a class="btn btn-wa" href="<?php echo $wa; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" target="_blank" rel="noopener"><?php esc_html_e( 'WhatsApp our team', 'walid' ); ?></a></p>
 				</div>
 			</section>
 
 			<?php
-			// FAQ (last section). Accessible native accordion + FAQPage schema.
-			$faqs = array(
-				array(
-					'q' => __( 'What ages do you treat?', 'walid' ),
-					'a' => __( 'We care for patients across a wide age range, from young children through to older adults aged up to 96. Our team assesses each patient individually and advises on the safest approach for their age and health.', 'walid' ),
-				),
-				array(
-					'q' => __( 'Is this really done in a single day?', 'walid' ),
-					'a' => __( 'Most day-care procedures are assessed and treated in one visit, with patients going home the same day. Your doctor confirms this during assessment.', 'walid' ),
-				),
-				array(
-					'q' => __( 'Will I be awake during the procedure?', 'walid' ),
-					'a' => __( 'Many minor procedures are performed under local anaesthetic, so the area is numbed while you stay awake and comfortable. The team explains exactly what to expect beforehand.', 'walid' ),
-				),
-				array(
-					'q' => __( 'How do I book or ask a question?', 'walid' ),
-					'a' => __( 'Message us on WhatsApp. Our team will answer your questions, advise on the right branch, and help you plan your visit.', 'walid' ),
-				),
+			// FAQ (last section). Accessible native accordion + FAQPage schema, worded for the pillar.
+			$faq_booking = array(
+				'q' => __( 'How do I book or ask a question?', 'walid' ),
+				'a' => __( 'Message us on WhatsApp. Our team will answer your questions, advise on the right branch, and help you plan your visit.', 'walid' ),
 			);
+			$faq_branch  = array(
+				'q' => __( 'Which branch should I visit?', 'walid' ),
+				'a' => __( 'This service is available at the branches listed on this page. Message us on WhatsApp if you are unsure which is nearest to you and we will help you choose.', 'walid' ),
+			);
+			if ( 'walid-antenatal' === $accent_class ) {
+				$faqs = array(
+					array(
+						'q' => __( 'When can I have a pregnancy scan?', 'walid' ),
+						'a' => __( 'Pregnancy checks are available from 7 weeks of gestation and above. Message us on WhatsApp and our team will help you plan your visit.', 'walid' ),
+					),
+					array(
+						'q' => __( 'What scans are available?', 'walid' ),
+						'a' => __( '2D, 3D, 4D and 5D scans, detailed scan, nuchal translucency (NT) scan and transvaginal (TVS) scan. Your doctor will advise which scan is right for you.', 'walid' ),
+					),
+					$faq_booking,
+					$faq_branch,
+				);
+			} elseif ( 'walid-aesthetic' === $accent_class ) {
+				$faqs = array(
+					array(
+						'q' => __( 'Who performs the treatments?', 'walid' ),
+						'a' => __( 'Our wellness and aesthetic treatments are doctor-led. A doctor assesses you and explains the options before anything is done.', 'walid' ),
+					),
+					array(
+						'q' => __( 'How do I choose a treatment?', 'walid' ),
+						'a' => __( 'Message us on WhatsApp with what you would like to address. Our team will guide you, and a doctor will advise on the options after assessing you.', 'walid' ),
+					),
+					$faq_booking,
+					$faq_branch,
+				);
+			} elseif ( 'walid-general' === $accent_class ) {
+				$faqs = array(
+					array(
+						'q' => __( 'What ages do you treat?', 'walid' ),
+						'a' => __( 'We care for patients across a wide age range, from young children through to older adults. Our team assesses each patient individually and advises on the safest approach for their age and health.', 'walid' ),
+					),
+					array(
+						'q' => __( 'Can I confirm availability before I travel?', 'walid' ),
+						'a' => __( 'Yes. Message us on WhatsApp before you travel and we will confirm the branch and the service you need.', 'walid' ),
+					),
+					$faq_booking,
+					$faq_branch,
+				);
+			} else {
+				$faqs = array(
+					array(
+						'q' => __( 'What ages do you treat?', 'walid' ),
+						'a' => __( 'We care for patients across a wide age range, from young children through to older adults aged up to 96. Our team assesses each patient individually and advises on the safest approach for their age and health.', 'walid' ),
+					),
+					array(
+						'q' => __( 'Is this really done in a single day?', 'walid' ),
+						'a' => __( 'Most day-care procedures are assessed and treated in one visit, with patients going home the same day. Your doctor confirms this during assessment.', 'walid' ),
+					),
+					array(
+						'q' => __( 'Will I be awake during the procedure?', 'walid' ),
+						'a' => __( 'Many minor procedures are performed under local anaesthetic, so the area is numbed while you stay awake and comfortable. The team explains exactly what to expect beforehand.', 'walid' ),
+					),
+					$faq_booking,
+				);
+			}
 			?>
 			<section class="svc-faq reveal">
 				<h2><?php esc_html_e( 'Frequently asked questions', 'walid' ); ?></h2>

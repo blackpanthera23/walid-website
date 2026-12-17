@@ -191,8 +191,8 @@ button:focus-visible,
 .vid-card:focus-visible { outline: 3px solid var(--gold-500); outline-offset: -3px; }
 .vid-media iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .vid-item figcaption { padding: 10px 2px 0; }
-.vid-item figcaption b { display: block; font-family: var(--serif); font-size: 1.02rem; color: var(--accent-900, var(--brand-900)); line-height: 1.25; }
-.vid-item figcaption span { font-size: .8rem; color: var(--muted); }
+.vid-item figcaption b { display: block; font-family: var(--serif); font-size: 1.02rem; color: var(--accent-900, var(--brand-900)); line-height: 1.25; overflow-wrap: anywhere; }
+.vid-item figcaption span { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
 @media (max-width: 980px) { .vid-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 420px) { .vid-grid { gap: 12px; } .vid-play { width: 48px; height: 48px; margin: -24px 0 0 -24px; } }
 @media (prefers-reduced-motion: reduce) { .vid-card img, .vid-play { transition: none; } .vid-card:hover img { transform: none; } }
@@ -235,6 +235,56 @@ body .walid-archive .doctor-card .role { color: var(--gold-700); }
 	color: #06351b !important;
 }
 .site-header :is(a[href*="wa.me"], a[href*="wasap.my"], a[href*="whatsapp"]):hover .ast-custom-button { background: var(--wa-dark) !important; border-color: var(--wa-dark) !important; }
+
+/* Header mobile menu (Astra header builder dropdown). The brand palette maps Astra slot 6
+   (Alternate background) to dark navy, and Astra paints the mobile dropdown with slot 6 while
+   keeping link text in dark slot 3, so the labels were navy on navy and unreadable. Pin a light
+   panel with navy labels; the trigger gets a white icon on the brand navy button. */
+#masthead [data-section="section-header-mobile-trigger"] .ast-button-wrap .ast-mobile-menu-trigger-fill {
+	color: #fff;
+	background: var(--brand-700);
+}
+#masthead [data-section="section-header-mobile-trigger"] .ast-button-wrap .ast-mobile-menu-trigger-fill:hover,
+#masthead [data-section="section-header-mobile-trigger"] .ast-button-wrap .ast-mobile-menu-trigger-fill:focus {
+	color: #fff;
+	background: var(--brand-900);
+}
+#masthead [data-section="section-header-mobile-trigger"] .ast-button-wrap .ast-mobile-menu-trigger-fill .ast-mobile-svg { fill: #fff; }
+
+.ast-mobile-header-wrap .ast-mobile-header-content,
+.ast-mobile-header-wrap .ast-mobile-header-content .ast-builder-menu-mobile,
+.ast-mobile-header-wrap .ast-mobile-header-content .ast-builder-menu-mobile .main-navigation .main-header-menu,
+.ast-mobile-header-wrap .ast-mobile-header-content .ast-builder-menu-mobile .main-navigation .main-header-menu .sub-menu,
+.ast-mobile-header-wrap .ast-mobile-header-content .ast-builder-menu-mobile .main-navigation .main-header-menu .menu-link {
+	background-color: #fff;
+	background-image: none;
+}
+.ast-mobile-header-wrap .ast-mobile-header-content {
+	max-height: calc(100vh - 90px);
+	max-height: calc(100dvh - 90px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+}
+.ast-mobile-header-wrap .ast-mobile-header-content .ast-builder-menu-mobile .main-navigation .main-header-menu .menu-item > .menu-link {
+	color: var(--brand-900);
+	font-weight: 600;
+	font-size: 1rem;
+	line-height: 1.35;
+	padding: 13px 20px;
+	min-height: 44px;
+	display: flex;
+	align-items: center;
+	border-bottom: 1px solid var(--rule);
+}
+.ast-mobile-header-wrap .ast-mobile-header-content .ast-builder-menu-mobile .main-navigation .main-header-menu .menu-item > .menu-link:hover,
+.ast-mobile-header-wrap .ast-mobile-header-content .ast-builder-menu-mobile .main-navigation .main-header-menu .menu-item > .menu-link:focus-visible,
+.ast-mobile-header-wrap .ast-mobile-header-content .ast-builder-menu-mobile .main-navigation .main-header-menu .menu-item.current-menu-item > .menu-link,
+.ast-mobile-header-wrap .ast-mobile-header-content .ast-builder-menu-mobile .main-navigation .main-header-menu .menu-item.current-menu-ancestor > .menu-link {
+	color: var(--brand-700);
+	background-color: var(--brand-050);
+}
+.ast-mobile-header-wrap .ast-mobile-header-content .ast-builder-menu-mobile .main-navigation .main-header-menu .menu-item > .ast-menu-toggle { color: var(--brand-900); }
 
 /* Astra's full-width layout resets the page wrapper: `.ast-page-builder-template .site .site-content
    #primary { padding: 0; margin: 0 }`. Our <main> carries id="primary", so restore the page's own

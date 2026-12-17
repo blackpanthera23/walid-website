@@ -468,6 +468,12 @@ $intl_count                 = count( $intl_countries );
 	<?php
 	$central  = walid_branches_in_region( 'Central (Klang Valley)' );
 	$north    = walid_branches_in_region( 'North (Penang / Kedah)' );
+	$gp_only_count = 0;
+	foreach ( get_posts( array( 'post_type' => 'branch', 'posts_per_page' => -1, 'fields' => 'ids', 'no_found_rows' => true ) ) as $branch_id ) {
+		if ( ! get_field( 'branch_provides_minor_surgery', $branch_id ) ) {
+			$gp_only_count++;
+		}
+	}
 	$pin_map  = array(
 		'ampang'     => array( 'ampang', __( 'Flagship surgical hub (HQ)', 'walid' ) ),
 		'jalan baru' => array( 'jalanbaru', __( 'Seberang Perai, Penang', 'walid' ) ),
@@ -533,7 +539,9 @@ $intl_count                 = count( $intl_countries );
 						?>
 					</ul>
 				</div>
-				<p class="wh-more" data-reveal data-d="3"><?php esc_html_e( 'Plus six more general practice clinics across the network.', 'walid' ); ?></p>
+				<?php if ( $gp_only_count > 0 ) : ?>
+				<p class="wh-more" data-reveal data-d="3"><?php echo esc_html( sprintf( _n( 'Plus %s more general practice clinic across the network.', 'Plus %s more general practice clinics across the network.', $gp_only_count, 'walid' ), walid_number_word( $gp_only_count ) ) ); ?></p>
+				<?php endif; ?>
 				<div class="wh-btn-row" data-reveal data-d="3">
 					<a class="wh-btn wh-btn-navy" href="<?php echo esc_url( $archive( 'branch' ) ); ?>"><span><?php esc_html_e( 'View all branches', 'walid' ); ?></span></a>
 				</div>
